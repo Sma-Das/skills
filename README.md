@@ -83,6 +83,30 @@ npx skills add Sma-Das/skills --skill bendingspoons-style
 | ![Bending Spoons style statement text coming into focus](skills/bendingspoons-style/assets/statement.png) | ![Bending Spoons style isometric scenes on black](skills/bendingspoons-style/assets/isometric-dark.png) |
 | ![Bending Spoons style isometric scenes on lime](skills/bendingspoons-style/assets/isometric-lime.png) | ![Bending Spoons style isometric scenes on white](skills/bendingspoons-style/assets/isometric-light.png) |
 
+### Stitch Loop
+
+Two skills taken from the design of [stitch.google.com/loop](https://stitch.google.com/loop). Use the motion on its own, or both together for the full look.
+
+| Skill | What it provides | Companion |
+| --- | --- | --- |
+| [stitch-loop-motion](skills/stitch-loop-motion/SKILL.md) | The motion only: a comet that orbits a track with a tapered ribbon of light and pulsing checkpoints, overlapping entrance choreography, cards that tip up out of the page, reels and step rails on one clock, a morphing card strip whose arriving card assembles itself, and a docking header | Independent. Works on any visual system |
+| [stitch-loop-style](skills/stitch-loop-style/SKILL.md) | The look: grey-on-grey cards, one sans at weight 400, mono labels, one indigo, aurora light kept to glass and glows, a hero where the product name is set huge with its round letters drawn as the orbit, and a derived dark theme | Ships a synced copy of the motion files |
+
+Every timing, curve, and distance was read from the source's CSS and scripts and is listed in the [motion catalog](skills/stitch-loop-motion/references/catalog.md). The orbit's checkpoint pulses are timed from its easing curve, and [orbit.test.mjs](skills/stitch-loop-motion/assets/js/orbit.test.mjs) checks the track and the schedule against the source. The skills apply the language to your own product. They don't copy Google's logo, letterforms, product names, or copy. The specimen uses a fictional product.
+
+```sh
+npx skills add Sma-Das/skills --skill stitch-loop-motion
+npx skills add Sma-Das/skills --skill stitch-loop-style
+```
+
+![Stitch Loop orbit, four frames a quarter lap apart](skills/stitch-loop-motion/assets/orbit-filmstrip.png)
+
+| Light | Dark |
+| --- | --- |
+| ![Stitch Loop style hero, light](skills/stitch-loop-style/assets/specimen-light.png) | ![Stitch Loop style hero, dark](skills/stitch-loop-style/assets/specimen-dark.png) |
+| ![Stitch Loop style glass strip, light](skills/stitch-loop-style/assets/goals-light.png) | ![Stitch Loop style glass strip, dark](skills/stitch-loop-style/assets/goals-dark.png) |
+| ![Stitch Loop style agent cards, the hovered one widened with its chart](skills/stitch-loop-style/assets/agents-light.png) | ![Stitch Loop style chapters with a step rail](skills/stitch-loop-style/assets/chapters-light.png) |
+
 ### Morphing icons
 
 [morphing-icons](skills/morphing-icons/SKILL.md) builds icons that morph into one another by moving three SVG lines, following Benji Taylor's [Morphing icons with Claude](https://benji.org/morphing-icons-with-claude). Menu becomes close, play becomes pause, and arrows and chevrons turn instead of warping. It includes:
@@ -127,6 +151,8 @@ The skills work with agents that support the [Agent Skills format](https://agent
 - “Use hairline-motion to make this drawer interruptible and respect reduced motion.”
 - “Use xyne-style to restyle this landing page and keep our logo and copy.”
 - “Use bendingspoons-style to rebuild our home page with our own products, name, and copy.”
+- “Use stitch-loop-motion to put an orbit around our sign-up button and make the dashboard cards enter like Stitch Loop.”
+- “Use stitch-loop-style to rebuild our landing page with our name, features, and copy.”
 - “Use little-touches to find the moments in our send flow that deserve small details, and build them.”
 - “Use interface-polish to improve this app's typography, controls, and narrow-pane behavior without changing its visual identity.”
 
@@ -147,7 +173,7 @@ Generated, fictional data only.
 | ![Hairline UI, dark theme](skills/hairline-ui/assets/specimen-dark.png) | ![Hairline UI, light theme](skills/hairline-ui/assets/specimen-light.png) |
 | ![SVG charts, dark theme](skills/hairline-charts/assets/specimen-dark.png) | ![SVG charts, light theme](skills/hairline-charts/assets/specimen-light.png) |
 
-The interactive specimens use ES modules and must be served over HTTP. Serve the `skills/` directory on an address appropriate for your environment, then open `hairline-ui/assets/specimen.html`, `hairline-charts/assets/specimen.html`, `hairline-motion/assets/demo.html`, `xyne-style/assets/specimen.html`, `bendingspoons-style/assets/specimen.html`, `bendingspoons-style/assets/isometric.html`, `morphing-icons/assets/sequencer.html`, or `little-touches/assets/demo.html`. Keep sibling skill folders together for their relative asset imports.
+The interactive specimens use ES modules and must be served over HTTP. Serve the `skills/` directory on an address appropriate for your environment, then open `hairline-ui/assets/specimen.html`, `hairline-charts/assets/specimen.html`, `hairline-motion/assets/demo.html`, `xyne-style/assets/specimen.html`, `bendingspoons-style/assets/specimen.html`, `bendingspoons-style/assets/isometric.html`, `morphing-icons/assets/sequencer.html`, `little-touches/assets/demo.html`, `stitch-loop-motion/assets/demo.html`, or `stitch-loop-style/assets/specimen.html`. Keep sibling skill folders together for their relative asset imports.
 
 ## Development
 
@@ -158,6 +184,7 @@ node skills/hairline-ui/scripts/palette.mjs --all
 node --test skills/morphing-icons/assets/js/icons.test.mjs
 node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
+node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
 bash skills/hairline-stack/scripts/scaffold.sh /tmp/hairline-example example.com/hairline-example "Example dashboard"
 cd /tmp/hairline-example/web/ui
 npm install

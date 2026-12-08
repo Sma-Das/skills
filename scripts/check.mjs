@@ -4,7 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const skills = ["hairline-ui", "hairline-stack", "hairline-charts", "hairline-motion", "interface-polish", "xyne-style", "bendingspoons-style", "morphing-icons", "little-touches"];
+const skills = ["hairline-ui", "hairline-stack", "hairline-charts", "hairline-motion", "interface-polish", "xyne-style", "bendingspoons-style", "morphing-icons", "little-touches", "stitch-loop-motion", "stitch-loop-style"];
 for (const name of skills) {
   const folder = resolve(root, "skills", name);
   const text = readFileSync(resolve(folder, "SKILL.md"), "utf8");
@@ -16,6 +16,11 @@ for (const name of skills) {
 }
 const motion = name => readFileSync(resolve(root, "skills", name, "assets/js/motion.js"), "utf8");
 assert.equal(motion("hairline-ui"), motion("hairline-motion"), "shared motion helpers drifted");
+for (const file of ["loop-motion.css", "js/orbit.js", "js/choreo.js", "js/strip.js"]) {
+  const original = readFileSync(resolve(root, "skills/stitch-loop-motion/assets", file), "utf8");
+  const copy = readFileSync(resolve(root, "skills/stitch-loop-style/assets/motion", file), "utf8");
+  assert.equal(copy, original, `stitch-loop-style/assets/motion/${file} drifted from stitch-loop-motion`);
+}
 
 function checkLinks(folder) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {

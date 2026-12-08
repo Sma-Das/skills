@@ -1,0 +1,391 @@
+/* Stitch Loop motion. Tokens, entrances, reveals, reels, rails, the morphing
+   strip, and the orbit layers. Every value was read from stitch.google.com/loop.
+
+   Attributes do the work, so this file sits on top of any visual system:
+     data-in-view="false|true"   set by choreo.js inView(); "false" holds the
+                                 hidden state, anything else plays the motion
+     data-lm-enter="up|left|core|right|loop"   timed entrances (hero)
+     data-lm-rise                 section headers that rise into place
+     data-lm-tilt                 cards that tip up out of the page
+     data-lm-bars / -draw / -pop / -drop / -gauge   chart reveals
+     .lm-reel, .lm-rail, .lm-strip, .lm-marquee, .lm-dock, .lm-horizon
+
+   Without JS no element ever gets data-in-view="false", so everything shows.
+   With reduced motion every element lands in its final state at once. */
+
+:root {
+  /* Curves */
+  --lm-ease-enter: cubic-bezier(.16, 1, .3, 1);    /* arrivals: fast start, long settle */
+  --lm-ease-glide: cubic-bezier(.22, 1, .36, 1);   /* layout, morphs, chart draws */
+  --lm-ease-press: cubic-bezier(.2, 0, 0, 1);      /* button feedback */
+  --lm-ease-orbit: cubic-bezier(.48, .21, .52, .79); /* the comet, per half lap */
+  --lm-ease-reel: cubic-bezier(.68, -.55, .27, 1.55); /* slot reels: wind back, overshoot */
+  --lm-ease-pop: cubic-bezier(.34, 1.56, .64, 1);  /* endpoint dots */
+
+  /* Times */
+  --lm-orbit-period: 3.1s;
+  --lm-enter: .8s;
+  --lm-rise: .64s;
+  --lm-tilt: .72s;
+  --lm-stagger: 90ms;
+  --lm-morph: .72s;
+  --lm-assemble: 1.75s;
+  --lm-step: 2.4s;
+  --lm-marquee: 15s;
+}
+
+/* ---------------------------------------------------------------- Entrances */
+
+@keyframes lm-enter-up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0; } }
+@keyframes lm-enter-left { from { opacity: 0; transform: translate(-72px, 16px) rotate(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes lm-enter-right { from { opacity: 0; transform: translate(72px, 16px) rotate(4deg); } to { opacity: 1; transform: none; } }
+@keyframes lm-enter-core { from { opacity: 0; transform: translateY(24px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes lm-enter-loop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes lm-enter-dock { from { opacity: 0; transform: translateY(-16px) scale(.95); } to { opacity: 1; transform: none; } }
+
+/* The hero sequence. Put data-lm-enter on each part and a delay in --lm-delay;
+   the source runs eyebrow 60ms, title 160ms, lede 240ms, buttons 280/370ms,
+   descriptor 350ms, then the stage: left glyph 460ms, rings 560ms, right
+   glyph and the orbit 660ms. The parts overlap; nothing waits for anything. */
+[data-lm-enter] { animation: lm-enter-up var(--lm-dur, .78s) var(--lm-ease-enter) var(--lm-delay, 0s) both; }
+[data-lm-enter="left"] { --lm-dur: .9s; animation-name: lm-enter-left; transform-origin: 0 50%; }
+[data-lm-enter="right"] { --lm-dur: .9s; animation-name: lm-enter-right; transform-origin: 100% 50%; }
+[data-lm-enter="core"] { --lm-dur: .9s; animation-name: lm-enter-core; transform-origin: 50%; }
+[data-lm-enter="loop"] { --lm-dur: .86s; animation-name: lm-enter-loop; transform-origin: 50%; }
+[data-lm-enter="dock"] { --lm-dur: .68s; animation-name: lm-enter-dock; }
+/* Leaving the viewport drops the animation; coming back replays it. */
+[data-in-view="false"] [data-lm-enter], [data-lm-enter][data-in-view="false"] { animation: none; opacity: 0; }
+
+/* Headers rise 22-28px as they arrive. */
+[data-lm-rise] { transition: opacity var(--lm-rise) var(--lm-ease-enter), transform var(--lm-rise) var(--lm-ease-enter); }
+[data-lm-rise][data-in-view="false"], [data-in-view="false"] > [data-lm-rise] { opacity: 0; transform: translateY(var(--lm-rise-by, 22px)); }
+
+/* Cards tip up out of the page, one after another. Set --lm-index per card. */
+[data-lm-tilt] {
+  transition: opacity var(--lm-tilt) var(--lm-ease-enter), transform var(--lm-tilt) var(--lm-ease-enter);
+  transition-delay: calc(var(--lm-index, 0) * var(--lm-stagger));
+}
+[data-lm-tilt][data-in-view="false"], [data-in-view="false"] > [data-lm-tilt] {
+  opacity: 0;
+  transform: perspective(900px) translateY(34px) rotateX(6deg) scale(.96);
+}
+
+/* A row of cards where the hovered or focused card widens and slides in a
+   chart, and its siblings narrow, shrink their headers, and hide their copy.
+   expandRow() in choreo.js sets data-expanded and data-sibling-expanded and
+   marks the row data-lm-ready; without it (or under 860px) the cards stack
+   their chart below the copy.
+
+   Nothing reflows while the widths animate. The copy column has a fixed width,
+   the resting description is fixed to the resting card's width, and the
+   expanded card swaps it for a second copy set to the column's width.
+
+     <div data-lm-expand-row>
+       <article tabindex="0">
+         <div data-lm-copy>
+           <div data-lm-head>title, label</div>
+           <div data-lm-desc><p data-lm-rest>Copy</p><p data-lm-open>Copy</p></div>
+         </div>
+         <div data-lm-more>chart</div>
+       </article>
+       …
+     </div>
+
+   The source's flex ratios: rest 378, expanded 716, siblings 200 for three
+   cards (600 and 180 for two). Set --lm-cols, --lm-grow, and --lm-shrink to match. */
+[data-lm-expand-row] { display: flex; gap: var(--lm-row-gap, 18px); }
+[data-lm-expand-row] > * {
+  flex: 1 1 0; min-width: 0;
+  transition: flex-grow .52s var(--lm-ease-glide), padding-inline .42s var(--lm-ease-glide), opacity var(--lm-tilt) var(--lm-ease-enter), transform var(--lm-tilt) var(--lm-ease-enter);
+  transition-delay: 0s, 0s, calc(var(--lm-index, 0) * var(--lm-stagger)), calc(var(--lm-index, 0) * var(--lm-stagger));
+}
+[data-lm-open] { display: none; }
+@media (width < 860px) { [data-lm-expand-row] { flex-direction: column; } [data-lm-expand-row] > * { flex: none; } }
+@media (width >= 860px) {
+  [data-lm-expand-row][data-lm-ready] {
+    container-type: inline-size;
+    --lm-cols: 3; --lm-grow: 716; --lm-shrink: 200;
+    --lm-pad: clamp(16px, 2vw, 24px); --lm-pad-tight: clamp(14px, 1.6vw, 24px);
+    --lm-copy-width: clamp(156px, 18vw, 250px);
+    --lm-rest-width: calc((100cqw - (var(--lm-cols) - 1) * var(--lm-row-gap, 18px)) / var(--lm-cols) - 2 * var(--lm-pad));
+  }
+  /* Specific enough to beat a card's own display and padding rules; the
+     states only change variables, so they never need to outrank it. */
+  [data-lm-expand-row][data-lm-ready] > :has(> [data-lm-copy]) {
+    flex: var(--lm-flex, 378) 1 0; display: flex; flex-direction: row; justify-content: space-between; align-items: stretch;
+    gap: clamp(12px, 1.6vw, 24px); padding-inline: var(--lm-pad-now, var(--lm-pad)); cursor: pointer;
+  }
+  [data-lm-ready] > [data-expanded="true"] { --lm-flex: var(--lm-grow); }
+  [data-lm-ready] > [data-sibling-expanded="true"] { --lm-flex: var(--lm-shrink); --lm-pad-now: var(--lm-pad-tight); }
+  [data-lm-ready] [data-lm-copy] { flex: 0 0 var(--lm-copy-width); width: var(--lm-copy-width); min-width: 0; }
+  [data-lm-ready] [data-lm-head] { width: var(--lm-head-width, clamp(142px, 16vw, 224px)); transform-origin: 0 0; transition: scale .52s var(--lm-ease-glide); }
+  [data-lm-ready] > [data-sibling-expanded="true"] [data-lm-head] { scale: .8125; }
+  [data-lm-ready] [data-lm-desc] { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  [data-lm-ready] [data-lm-desc] > * { grid-area: 1 / 1; }
+  [data-lm-ready] [data-lm-rest] { width: var(--lm-rest-width); transition: opacity .18s; }
+  [data-lm-ready] [data-lm-open] { display: block; width: var(--lm-copy-width); opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; }
+  [data-lm-ready] > [data-expanded="true"] [data-lm-rest] { opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; }
+  [data-lm-ready] > [data-expanded="true"] [data-lm-open] { opacity: 1; visibility: visible; transition: opacity .24s 60ms; }
+  [data-lm-ready] > [data-sibling-expanded="true"] [data-lm-rest] { opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; }
+  [data-lm-ready] [data-lm-more] {
+    flex: 1; min-width: 0; overflow: hidden; opacity: 0; visibility: hidden; translate: 14px 0;
+    transition: opacity .32s 90ms, translate .46s var(--lm-ease-glide) 60ms, visibility 0s linear .32s;
+  }
+  [data-lm-ready] > [data-expanded="true"] [data-lm-more] {
+    opacity: 1; visibility: visible; translate: 0;
+    transition: opacity .32s 90ms, translate .46s var(--lm-ease-glide) 60ms, visibility 0s;
+  }
+  /* The chart draws in again on every expansion. */
+  [data-lm-ready] > :not([data-expanded="true"]) [data-lm-more] [data-lm-draw] { stroke-dashoffset: 1; }
+  [data-lm-ready] > :not([data-expanded="true"]) [data-lm-more] [data-lm-pop] { scale: 0; }
+  [data-lm-ready] > :not([data-expanded="true"]) [data-lm-more] [data-lm-drop] { opacity: 0; translate: 0 -8px; }
+  [data-lm-ready] > :not([data-expanded="true"]) [data-lm-more] [data-lm-fill] { opacity: 0; }
+  [data-lm-ready] > :not([data-expanded="true"]) [data-lm-more] [data-lm-cols] > * { scale: 1 0; }
+  [data-lm-ready] > :not([data-expanded="true"]) [data-lm-more] [data-lm-bars] > * { scale: 1 .15; opacity: 0; }
+}
+
+/* ------------------------------------------------------------- Chart reveals */
+
+/* Bars grow from the baseline 34ms apart, after a 140ms beat. inView()
+   numbers each bar in --lm-i (it can't inherit the card's --lm-index). */
+[data-lm-bars] > * {
+  transform-origin: bottom;
+  transition: scale .62s var(--lm-ease-glide) calc(.14s + var(--lm-i, 0) * 34ms), opacity .48s ease calc(.14s + var(--lm-i, 0) * 34ms);
+}
+[data-in-view="false"] [data-lm-bars] > *, [data-lm-bars][data-in-view="false"] > * { scale: 1 .15; opacity: 0; }
+/* Columns fill from the floor 65ms apart, after 100ms. */
+[data-lm-cols] > * { transform-origin: bottom; transition: scale .52s var(--lm-ease-glide) calc(.1s + var(--lm-i, 0) * 65ms); }
+[data-in-view="false"] [data-lm-cols] > * { scale: 1 0; }
+/* An area under a line fades in as the line draws. */
+[data-lm-fill] { transition: opacity .48s .36s; }
+[data-in-view="false"] [data-lm-fill] { opacity: 0; }
+/* The source's goal chart (a target line, an area, and a marker where the
+   work began) runs a little tighter than its line chart. Put
+   data-lm-chart="goal" on the chart. */
+[data-lm-chart="goal"] [data-lm-draw="muted"] { transition-duration: .36s; }
+[data-lm-chart="goal"] [data-lm-draw]:not([data-lm-draw="muted"]) { --lm-delay: .3s; transition-duration: .46s; }
+[data-lm-chart="goal"] [data-lm-drop] { transition-delay: .42s; }
+[data-lm-chart="goal"] [data-lm-pop] { transition-delay: .6s; }
+
+/* Lines draw: give the path pathLength="1". The comparison line goes first,
+   the accent line 240ms later, then the endpoint pops and the marker drops. */
+[data-lm-draw] { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .44s var(--lm-ease-glide) var(--lm-delay, .32s); }
+[data-lm-draw="muted"] { --lm-delay: 80ms; transition-duration: .38s; }
+[data-in-view="false"] [data-lm-draw] { stroke-dashoffset: 1; }
+/* Pop and drop use the scale and translate properties, so they leave any
+   positioning transform alone. */
+[data-lm-pop] { transition: scale .3s var(--lm-ease-pop) .62s; }
+[data-in-view="false"] [data-lm-pop] { scale: 0; }
+[data-lm-drop] { transition: opacity .32s .46s, translate .36s var(--lm-ease-glide) .46s; }
+[data-in-view="false"] [data-lm-drop] { opacity: 0; translate: 0 -8px; }
+
+/* A progress ring: a circle with pathLength="100" and --lm-gauge (0..100). */
+[data-lm-gauge] {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--lm-gauge, 0));
+  transition: stroke-dashoffset 1.15s var(--lm-ease-glide);
+}
+[data-in-view="false"] [data-lm-gauge] { stroke-dashoffset: 100; }
+
+/* ------------------------------------------------------------------- Reels */
+
+/* A one-line window over a column of states that steps with sequence().
+   The track winds back slightly, then overshoots into the next state. Give
+   the window a height and set --lm-reel-step to it. */
+.lm-reel { overflow: hidden; height: var(--lm-reel-step, 18px); }
+.lm-reel-track {
+  display: flex; flex-direction: column;
+  transform: translate3d(0, calc(var(--lm-seq, 0) * -1 * var(--lm-reel-step, 18px)), 0);
+  transition: transform .48s var(--lm-ease-reel);
+}
+.lm-reel-track > * { flex: 0 0 var(--lm-reel-step, 18px); display: flex; align-items: center; }
+[data-resetting="true"] .lm-reel-track, .lm-reel-track[data-resetting="true"] { transition: none; }
+/* Labels that swap with the reel cross-fade in place. */
+.lm-swap { display: grid; }
+.lm-swap > * { grid-area: 1 / 1; opacity: 0; transition: opacity .28s; }
+.lm-swap > [data-state="active"] { opacity: 1; }
+
+@keyframes lm-spin { to { transform: rotate(360deg); } }
+@keyframes lm-throb { 50% { transform: scale(1.08); } }
+.lm-spin { animation: lm-spin 2.2s linear infinite; transform-origin: 50%; }
+.lm-throb { animation: lm-throb 1.6s ease-in-out infinite; }
+
+/* -------------------------------------------------------------------- Rails */
+
+/* A vertical timeline that walks through its steps with sequence(). The
+   active step's line fills over one step, its dot breathes, finished steps
+   stay filled. */
+@keyframes lm-rail-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes lm-rail-breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 22%, transparent); } 50% { box-shadow: 0 0 0 4px transparent; } }
+@keyframes lm-row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lm-rail > * { position: relative; }
+.lm-rail-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  border: 1.25px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: var(--lm-rail-bg, transparent);
+  transition: background-color .18s, border-color .18s, transform .18s;
+}
+.lm-rail-line { position: relative; width: 1.5px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
+.lm-rail-line::after { content: ""; position: absolute; inset: 0; background: currentColor; transform: scaleY(0); transform-origin: top; }
+[data-state="done"] > .lm-rail-dot, [data-state="active"] > .lm-rail-dot { background: currentColor; border-color: currentColor; }
+[data-state="active"] > .lm-rail-dot { animation: lm-rail-breathe 1.6s ease-in-out infinite; }
+[data-state="done"] > .lm-rail-line::after { transform: none; }
+[data-state="active"] > .lm-rail-line::after { animation: lm-rail-fill var(--lm-step) linear forwards; }
+.lm-rail [data-lm-dim] { transition: color .32s, opacity .32s; }
+.lm-rail [data-state="todo"] [data-lm-dim] { opacity: .55; }
+/* Rows that arrive one by one (log lines, PR rows, terminal output). */
+[data-lm-rows] > * { animation: lm-row-in .56s var(--lm-ease-glide) backwards; animation-delay: calc(var(--lm-index, 0) * 90ms + .12s); }
+[data-in-view="false"] [data-lm-rows] > * { animation: none; opacity: 0; }
+
+@keyframes lm-blink { 50% { opacity: 0; } }
+.lm-cursor { display: inline-block; width: 6px; height: 12px; margin-inline-start: 6px; vertical-align: -2px; border-radius: 1.5px; background: currentColor; animation: lm-blink 1.05s steps(2, start) infinite; }
+
+/* ---------------------------------------------------------- Morphing strip */
+
+/* Cards on a centred track. The centre card is full size; neighbours sit at
+   95% and dim; cards further out fade away. A change slides the track and
+   swaps the scales together over 720ms, and the incoming card can assemble
+   its contents (below). strip.js sets the roles and offsets. */
+.lm-strip { position: relative; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4% 96%, transparent); touch-action: pan-y; }
+.lm-strip-track { position: relative; height: var(--lm-strip-height, 267px); }
+.lm-strip-card {
+  position: absolute; top: 0; left: 50%;
+  width: var(--lm-strip-width, clamp(640px, 68.5vw, 987px));
+  height: 100%;
+  translate: calc(-50% + var(--lm-offset, 0) * (var(--lm-strip-width, clamp(640px, 68.5vw, 987px)) + var(--lm-strip-gap, 30px))) 0;
+  scale: .95;
+  transition: translate var(--lm-morph) var(--lm-ease-glide), scale var(--lm-morph) var(--lm-ease-glide), opacity var(--lm-morph) var(--lm-ease-glide);
+}
+@media (width < 600px) {
+  .lm-strip { --lm-strip-width: min(calc(100vw - 56px), 460px); --lm-strip-gap: 12px; }
+}
+.lm-strip-card[data-role="center"] { scale: 1; z-index: 1; }
+.lm-strip-card[data-role="side"] { cursor: pointer; }
+.lm-strip-card[data-role="side"]:hover { scale: .968; transition-duration: .28s; }
+.lm-strip-card[data-role="far"] { opacity: .32; pointer-events: none; }
+.lm-strip-card[data-role="hidden"] { opacity: 0; visibility: hidden; }
+.lm-strip-card[data-jump] { transition: none; }
+.lm-strip-card > * { transition: opacity .28s; }
+.lm-strip-card[data-role="side"] > *, .lm-strip-card[data-role="far"] > * { opacity: .56; }
+.lm-strip-card[data-role="side"]:hover > * { opacity: .84; }
+
+/* Assembly: when a card arrives in the centre, its parts come in over one
+   1.75s timeline, each in its own window. --lm-at is when a part starts and
+   --lm-span how long it takes, both as fractions of the timeline. The source
+   windows begin at .47, right as the slide settles:
+     background .47+.27  header .50+.26  gauge .53+.37  prompt .55+.25
+     metric card .58+.22  source .61+.24  second source .64+.24  action .67+.24
+     metric label .64+.22  chart .64+.34  bars .66+.30  value .70+.24
+     delta .75+.23  badge .73+.22 */
+@keyframes lm-assemble-up { from { opacity: 0; transform: translateY(var(--lm-from, 14px)); } }
+@keyframes lm-assemble-pop { from { opacity: 0; transform: translateY(6px) scale(.92); } }
+@keyframes lm-assemble-fade { from { opacity: 0; } }
+@keyframes lm-assemble-grow { from { opacity: 0; transform: scaleY(.08); } }
+@keyframes lm-assemble-wipe { from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(14px) scaleY(.18); } 15% { opacity: 1; } }
+@keyframes lm-assemble-gauge { from { stroke-dashoffset: 100; } }
+[data-assembling] [data-lm-at] {
+  animation: lm-assemble-up calc(var(--lm-span, .25) * var(--lm-assemble)) var(--lm-ease-glide) calc(var(--lm-at, .5) * var(--lm-assemble)) both;
+}
+[data-assembling] [data-lm-at][data-lm-as="pop"] { animation-name: lm-assemble-pop; }
+[data-assembling] [data-lm-at][data-lm-as="fade"] { animation-name: lm-assemble-fade; }
+[data-assembling] [data-lm-at][data-lm-as="grow"] { animation-name: lm-assemble-grow; transform-origin: bottom; }
+[data-assembling] [data-lm-at][data-lm-as="wipe"] { animation-name: lm-assemble-wipe; transform-origin: bottom; }
+[data-assembling] [data-lm-at][data-lm-as="gauge"] { animation-name: lm-assemble-gauge; }
+
+/* ----------------------------------------------------------------- Marquee */
+
+/* Two rows of logos drifting in opposite directions; hover pauses both.
+   choreo.js marquee() duplicates the content so the loop has no seam. */
+@keyframes lm-drift-left { from { transform: translateX(-50%); } to { transform: none; } }
+@keyframes lm-drift-right { to { transform: translateX(-50%); } }
+.lm-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent); }
+.lm-marquee-track { display: flex; width: max-content; animation: lm-drift-right var(--lm-marquee) linear infinite; }
+.lm-marquee-track[data-direction="left"] { animation-name: lm-drift-left; }
+.lm-marquee:hover .lm-marquee-track, .lm-marquee:focus-within .lm-marquee-track { animation-play-state: paused; }
+
+/* -------------------------------------------------------------- Dock header */
+
+/* At the top the header is just its contents. Once the page scrolls, the bar
+   tightens into a frosted pill and drops 10-14px; scrolling down hides it,
+   scrolling up brings it back. dock() sets the attributes. Visual values
+   (fill, border, shadow) come from the style layer. */
+.lm-dock-bar {
+  transition: padding .38s var(--lm-ease-enter), transform .28s var(--lm-ease-enter), opacity .26s var(--lm-ease-enter),
+    visibility 0s linear, background-color .32s, border-color .32s, box-shadow .32s;
+}
+[data-scrolled="true"] .lm-dock-bar { transform: translateY(var(--lm-dock-drop, 12px)); }
+[data-hidden="true"] .lm-dock-bar {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-18px) scale(.96);
+  transition: opacity .22s var(--lm-ease-enter), transform .24s var(--lm-ease-enter), visibility 0s linear .24s;
+}
+
+/* -------------------------------------------------------------- Horizon */
+
+/* A slow breath of colour behind the footer. --lm-scroll-enter (scrollVars)
+   brings it to full strength as the footer arrives. */
+@keyframes lm-breathe { 0%, 100% { filter: brightness(1) saturate(1.02); } 50% { filter: brightness(1.04) saturate(1.1); } }
+.lm-horizon { opacity: calc(.88 + var(--lm-scroll-enter, 1) * .12); animation: lm-breathe 6s ease-in-out infinite; transform-origin: bottom; }
+
+/* Scroll-linked shrink for a hero stage: up to 8% as it leaves. */
+.lm-shrink { transform: scale(calc(1 - var(--lm-scroll-exit, 0) * .08)); transform-origin: 50%; will-change: transform; }
+
+/* ----------------------------------------------------------------- Press */
+
+.lm-press { transition: transform .18s var(--lm-ease-press), opacity .18s var(--lm-ease-press), box-shadow .22s var(--lm-ease-press); }
+.lm-press:hover { transform: translateY(-1.5px); }
+.lm-press:active { transform: translateY(0) scale(.985); }
+
+/* ------------------------------------------------------------------- Orbit */
+
+/* orbit.js adds two SVGs to the host: the glow (prepended, so it sits under
+   the host's own contents) and the system (appended, on top). Size the host;
+   the layers fill it. */
+.lm-orbit { position: relative; }
+.lm-orbit > .lm-orbit-glow, .lm-orbit > .lm-orbit-system { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lm-orbit-glow { z-index: 0; }
+.lm-orbit-system { z-index: 2; }
+.lm-orbit-aurora { filter: blur(34px); opacity: .44; }
+.lm-orbit-comet, .lm-orbit-cp-dot { fill: var(--lm-orbit-ink, #07060c); }
+.lm-orbit-cp-aura, .lm-orbit-cp-ring { opacity: 0; transform-box: fill-box; transform-origin: 50%; }
+.lm-orbit-cp-dot { opacity: .45; transform-box: fill-box; transform-origin: 50%; }
+/* WebKit draws many blurred SVG paths slowly; lite mode blurs the layer. */
+.lm-orbit[data-lite] .lm-orbit-bloom { filter: blur(3px); }
+/* Labels placed over the stage pulse when the comet passes (orbit.js). */
+[data-orbit-at] { opacity: .6; }
+
+/* ----------------------------------------------------------- Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lm-enter], [data-lm-rows] > *, .lm-marquee-track, .lm-horizon, .lm-spin, .lm-throb, .lm-cursor,
+  [data-state="active"] > .lm-rail-dot, [data-assembling] [data-lm-at] { animation: none !important; }
+  [data-in-view="false"] [data-lm-enter], [data-lm-enter][data-in-view="false"] { opacity: 1; }
+  [data-lm-rise], [data-lm-tilt], [data-lm-bars] > *, [data-lm-cols] > *, [data-lm-draw], [data-lm-pop], [data-lm-drop], [data-lm-fill], [data-lm-gauge],
+  .lm-reel-track, .lm-strip-card, .lm-dock-bar, .lm-press, .lm-swap > *,
+  [data-lm-expand-row] > *, [data-lm-head], [data-lm-more], [data-lm-rest], [data-lm-open] { transition: none !important; }
+  [data-in-view="false"] [data-lm-rise], [data-lm-rise][data-in-view="false"], [data-in-view="false"] > [data-lm-rise],
+  [data-lm-tilt][data-in-view="false"], [data-in-view="false"] > [data-lm-tilt],
+  [data-in-view="false"] [data-lm-bars] > *, [data-in-view="false"] [data-lm-drop], [data-in-view="false"] [data-lm-fill] { opacity: 1; scale: none; translate: none; }
+  [data-in-view="false"] [data-lm-cols] > * { scale: none; }
+  [data-in-view="false"] [data-lm-draw] { stroke-dashoffset: 0; }
+  [data-in-view="false"] [data-lm-pop] { scale: none; }
+  [data-in-view="false"] [data-lm-gauge] { stroke-dashoffset: calc(100 - var(--lm-gauge, 0)); }
+  [data-state="active"] > .lm-rail-line::after { transform: none; }
+  .lm-shrink { transform: none; }
+}
+
+/* -------------------------------------------------------------- No scripts */
+
+/* Without scripts nothing steps or travels, so show each swap's first state
+   (matching the reel, which rests on its first icon), lay the strip out as a
+   row you can scroll, and stop the marquee, which has no clones to loop. */
+@media (scripting: none) {
+  .lm-swap > :first-child { opacity: 1; }
+  .lm-strip { overflow-x: auto; scroll-snap-type: x mandatory; touch-action: auto; mask-image: none; }
+  .lm-strip-track {
+    display: flex; gap: var(--lm-strip-gap, 30px); width: max-content;
+    padding-inline: calc((100vw - var(--lm-strip-width, clamp(640px, 68.5vw, 987px))) / 2);
+  }
+  .lm-strip-card { position: relative; left: auto; flex: none; translate: none; scale: 1; scroll-snap-align: center; }
+  .lm-marquee-track, .lm-marquee-track[data-direction] { animation: none; }
+}

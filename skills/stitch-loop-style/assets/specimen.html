@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stitch Loop style specimen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="stitch-loop.css">
+<link rel="stylesheet" href="motion/loop-motion.css">
+<style>
+  /* Specimen-only layout. "Root" is a fictional product. */
+  body { margin: 0; }
+  .chip-icon { width: 18px; height: 18px; }
+  .stack-grid { display: grid; gap: 24px; max-width: 1152px; margin-inline: auto; }
+  @media (width >= 860px) { .stack-grid { grid-template-columns: 1fr 1.1fr 1fr; } }
+  .flow-grid { display: grid; gap: 18px; max-width: 1152px; margin-inline: auto; }
+  @media (width >= 860px) { .flow-grid { grid-template-columns: repeat(3, 1fr); } }
+  .flow-card { padding: 18px 18px 28px; display: grid; gap: 18px; align-content: start; min-height: 0; justify-content: stretch; }
+  .flow-card h3 { display: flex; gap: 10px; align-items: center; font-size: 24px; letter-spacing: -.01em; }
+  .flow-card p { color: var(--sl-muted); font-size: 16px; }
+  .mock { padding: 12px 14px; display: grid; gap: 8px; min-height: 180px; font-size: 11px; }
+  .mock-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: color-mix(in srgb, var(--sl-window) 96%, var(--sl-fg)); }
+  .mock-row[data-active] { background: var(--sl-accent-wash); outline: 1px solid color-mix(in srgb, var(--sl-accent) 22%, transparent); }
+  .mock-row i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--sl-fg) 22%, transparent); }
+  .mock-row[data-active] i { background: var(--sl-accent); }
+  .mock-row b { margin-left: auto; font: 500 10px/1 var(--sl-mono); color: var(--sl-accent); background: var(--sl-accent-soft); padding: 3px 8px; border-radius: 999px; }
+  .chapters { display: grid; gap: 96px; max-width: 972px; margin-inline: auto; }
+  .lm-strip { --lm-strip-height: 300px; }
+  .lm-strip-card > .sl-glass { height: 100%; padding: 22px 0 0; }
+  @media (width < 860px) { .lm-strip { --lm-strip-height: 450px; } }
+</style>
+</head>
+<body class="sl-page">
+
+<header class="sl-dock" data-in-view="true">
+  <nav class="lm-dock-bar" aria-label="Root">
+    <a href="#top" class="sl-wordmark" data-lm-enter="dock" style="--lm-delay: 40ms">Root</a>
+    <span class="sl-tag" data-lm-enter="dock" style="--lm-delay: 100ms">Preview</span>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="sl-hero" id="hero" data-in-view="true">
+    <div class="sl-hero-head">
+      <p class="sl-eyebrow" data-lm-enter style="--lm-delay: 60ms; --lm-dur: .74s">Every deploy, measured</p>
+      <h1 class="sl-display" data-lm-enter style="--lm-delay: 160ms; --lm-dur: .82s">Root keeps going</h1>
+    </div>
+    <div class="sl-hero-actions">
+      <a class="sl-button sl-button-glow lm-press" href="#access" data-lm-enter style="--lm-delay: 280ms; --lm-dur: .74s">Request access</a>
+    </div>
+    <p class="sl-hero-descriptor" data-lm-enter style="--lm-delay: 350ms; --lm-dur: .76s">Root is a release agent that works until the number moves</p>
+    <div class="sl-stage lm-shrink" id="stage">
+      <div class="sl-stage-word" aria-hidden="true">
+        <span data-lm-enter="left" style="--lm-delay: 460ms">R</span>
+        <div class="sl-rings" id="rings" data-lm-enter="core" style="--lm-delay: 560ms">
+          <svg class="sl-rings-shape" viewBox="0 0 552 269"><circle cx="133.8" cy="134.5" r="115.3"/><circle cx="418.2" cy="134.5" r="115.3"/></svg>
+          <ol class="sl-stage-labels" aria-label="How Root works">
+            <li data-orbit-at="left">Watch<br>signal</li>
+            <li data-orbit-at="innerRight">Pick<br>next</li>
+            <li data-orbit-at="right">Draft<br>change</li>
+            <li data-orbit-at="innerLeft">Ship<br>it</li>
+          </ol>
+        </div>
+        <span data-lm-enter="right" style="--lm-delay: 660ms">t</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agents -->
+  <section class="sl-section sl-container" data-in-view="true" id="agents">
+    <div class="sl-heading" data-lm-rise>
+      <h2 class="sl-h1">Meet your agents</h2>
+      <p>Each one owns a number and works on it in the background</p>
+    </div>
+    <div class="sl-cards">
+      <article class="sl-card sl-card-featured" data-lm-tilt data-in-view="true">
+        <div>
+          <div class="sl-gauge" aria-hidden="true">
+            <svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="36"/><circle class="arc" cx="38" cy="38" r="36" pathLength="100" transform="rotate(-90 38 38)" data-lm-gauge style="--lm-gauge: 22"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.4-4.6"/></svg>
+          </div>
+          <h3 class="sl-h3 sl-card-title">Reliability</h3>
+          <p class="sl-label sl-card-kicker">Errors / failed requests</p>
+          <p class="sl-body sl-card-body">Finds the errors your users hit most, ships the fix, and keeps a regression test on guard, with traces from <span class="sl-mark">your error tracker</span> and runbooks from <span class="sl-mark">the wiki</span>.</p>
+        </div>
+        <div>
+          <div class="sl-metric"><span class="sl-metric-value">12</span><span class="sl-label">Open<br>errors</span><span class="sl-metric-delta">▼ −35%</span></div>
+          <div class="sl-chart">
+          <span class="sl-marker" data-lm-drop>9:40 AM</span>
+          <div class="sl-bars" data-lm-bars>
+            <span style="height: 74%"></span><span style="height: 93%"></span><span style="height: 84%"></span><span style="height: 87%"></span><span style="height: 80%"></span><span style="height: 70%"></span><span style="height: 70%"></span>
+            <span data-now style="height: 76%"></span><span data-now style="height: 62%"></span><span data-now style="height: 48%"></span><span data-now style="height: 42%"></span><span data-now style="height: 42%"></span><span data-now style="height: 38%"></span><span data-now style="height: 38%"></span><span data-now style="height: 28%"></span><span data-now style="height: 22%"></span>
+          </div>
+          </div>
+          <div class="sl-bars-axis"><span>6 hours ago</span><span>Now</span></div>
+        </div>
+      </article>
+      <div class="sl-loops" data-lm-expand-row id="loops">
+        <article class="sl-card" data-lm-tilt data-in-view="true" tabindex="0" aria-label="Speed">
+          <div data-lm-copy>
+            <div class="sl-gauge" aria-hidden="true"><svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="36"/><circle class="arc" cx="38" cy="38" r="36" pathLength="100" transform="rotate(-90 38 38)" data-lm-gauge style="--lm-gauge: 34"/></svg>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18.5 6.5 17 8"/></svg></div>
+            <div data-lm-head>
+              <h3 class="sl-h3 sl-card-title">Speed</h3>
+              <p class="sl-label sl-card-kicker">Page load</p>
+            </div>
+            <div data-lm-desc>
+              <p class="sl-body sl-card-body" data-lm-rest>Watches for slow pages, ships the fix, and checks load time on every pull request.</p>
+              <p class="sl-body sl-card-body" data-lm-open>Watches for slow pages, ships the fix, and checks load time on every pull request.</p>
+            </div>
+          </div>
+          <div class="sl-xchart" data-lm-more>
+            <div class="sl-xchart-head"><span class="sl-xchart-value">1.1s</span><span class="sl-xchart-delta"><svg viewBox="0 0 11 9" aria-hidden="true"><path d="M5.5 8.5.5.5h10Z" fill="currentColor"/></svg>−68%</span><span class="sl-xchart-caption">p95 page load</span></div>
+            <div class="sl-plot">
+              <svg viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
+                <path class="muted" data-lm-draw="muted" pathLength="1" d="M0 46C24 40 40 52 64 47S104 36 128 42 172 54 200 46 252 38 300 44"/>
+                <path class="accent" data-lm-draw pathLength="1" d="M0 50C26 46 44 40 70 44S110 58 134 70 170 96 196 104 248 124 299 132"/>
+              </svg>
+              <span class="sl-plot-dot" data-lm-pop style="left: 99.7%; top: 94.3%"></span>
+              <span class="sl-plot-marker" data-lm-drop style="right: 0; top: 4px; bottom: calc(5.7% + 12px)">Now</span>
+            </div>
+            <div class="sl-ranges"><span>1H</span><span>1D</span><span data-active>1W</span><span>1M</span><span>3M</span></div>
+          </div>
+        </article>
+        <article class="sl-card" data-lm-tilt data-in-view="true" tabindex="0" aria-label="Accessibility">
+          <div data-lm-copy>
+            <div class="sl-gauge" aria-hidden="true"><svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="36"/><circle class="arc" cx="38" cy="38" r="36" pathLength="100" transform="rotate(-90 38 38)" data-lm-gauge style="--lm-gauge: 86"/></svg>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="4.5" r="1.6"/><path d="M5 8.5 12 10l7-1.5M12 10v4.5M9 21l3-6.5 3 6.5"/></svg></div>
+            <div data-lm-head>
+              <h3 class="sl-h3 sl-card-title">Accessibility</h3>
+              <p class="sl-label sl-card-kicker">Accessibility score</p>
+            </div>
+            <div data-lm-desc>
+              <p class="sl-body sl-card-body" data-lm-rest>Catches accessibility issues across every page, ships the fix, and re-checks each deploy.</p>
+              <p class="sl-body sl-card-body" data-lm-open>Catches accessibility issues across every page, ships the fix, and re-checks each deploy.</p>
+            </div>
+          </div>
+          <div class="sl-xchart" data-lm-more data-chart="columns">
+            <div class="sl-xchart-head"><span class="sl-xchart-value">86</span><span class="sl-xchart-delta"><svg viewBox="0 0 11 9" aria-hidden="true"><path d="M5.5.5 10.5 8.5H.5Z" fill="currentColor"/></svg>+9</span><span class="sl-xchart-caption">Score, last 5 weeks</span></div>
+            <div class="sl-columns" data-lm-cols><div><span class="track"><span class="fill" style="--fill: 58%"></span></span><span class="label">W1</span></div><div><span class="track"><span class="fill" style="--fill: 64%"></span></span><span class="label">W2</span></div><div><span class="track"><span class="fill" style="--fill: 71%"></span></span><span class="label">W3</span></div><div><span class="track"><span class="fill" style="--fill: 77%"></span></span><span class="label">W4</span></div><div data-active><span class="track"><span class="fill" style="--fill: 86%"></span></span><span class="label">Now</span></div></div>
+          </div>
+        </article>
+        <article class="sl-card" data-lm-tilt data-in-view="true" tabindex="0" aria-label="Your own number">
+          <div data-lm-copy>
+            <div class="sl-gauge" aria-hidden="true"><svg viewBox="0 0 76 76"><circle class="dashed" cx="38" cy="38" r="36"/></svg>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4Zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4Z"/></svg></div>
+            <div data-lm-head>
+              <h3 class="sl-h3 sl-card-title">Your own number</h3>
+              <p class="sl-label sl-card-kicker">Custom metric</p>
+            </div>
+            <div data-lm-desc>
+              <p class="sl-body sl-card-body" data-lm-rest>Point it at any metric. It looks for openings, opens pull requests, and tracks what works until you hit the goal.</p>
+              <p class="sl-body sl-card-body" data-lm-open>Point it at any metric. It looks for openings, opens pull requests, and tracks what works until you hit the goal.</p>
+            </div>
+          </div>
+          <div class="sl-xchart" data-lm-more data-lm-chart="goal">
+            <div class="sl-xchart-head"><span class="sl-xchart-value">94%</span><span class="sl-xchart-delta"><svg viewBox="0 0 11 9" aria-hidden="true"><path d="M5.5.5 10.5 8.5H.5Z" fill="currentColor"/></svg>+38%</span><span class="sl-xchart-caption">Custom goal reached</span></div>
+            <div class="sl-plot">
+              <svg viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="loop-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sl-accent)" stop-opacity=".26"/><stop offset="1" stop-color="var(--sl-accent)" stop-opacity="0"/></linearGradient></defs>
+                <g class="dots"><circle cx="2" cy="24" r="1.5"/><circle cx="51" cy="24" r="1.5"/><circle cx="100" cy="24" r="1.5"/><circle cx="149" cy="24" r="1.5"/><circle cx="198" cy="24" r="1.5"/><circle cx="247" cy="24" r="1.5"/><circle cx="296" cy="24" r="1.5"/><circle cx="2" cy="64" r="1.5"/><circle cx="51" cy="64" r="1.5"/><circle cx="100" cy="64" r="1.5"/><circle cx="149" cy="64" r="1.5"/><circle cx="198" cy="64" r="1.5"/><circle cx="247" cy="64" r="1.5"/><circle cx="296" cy="64" r="1.5"/><circle cx="2" cy="104" r="1.5"/><circle cx="51" cy="104" r="1.5"/><circle cx="100" cy="104" r="1.5"/><circle cx="149" cy="104" r="1.5"/><circle cx="198" cy="104" r="1.5"/><circle cx="247" cy="104" r="1.5"/><circle cx="296" cy="104" r="1.5"/><circle cx="2" cy="138" r="1.5"/><circle cx="51" cy="138" r="1.5"/><circle cx="100" cy="138" r="1.5"/><circle cx="149" cy="138" r="1.5"/><circle cx="198" cy="138" r="1.5"/><circle cx="247" cy="138" r="1.5"/><circle cx="296" cy="138" r="1.5"/></g>
+                <path class="target" d="M0 24H300"/>
+                <path data-lm-fill fill="url(#loop-area)" d="M142 103C152 101 160 90 172 82S190 72 200 70 220 56 236 48 260 38 270 34 288 26 295 21V140H142Z"/>
+                <path class="muted" data-lm-draw="muted" pathLength="1" d="M0 118C14 118 22 112 36 111S56 115 72 112 100 104 116 104 134 106 142 103"/>
+                <path class="accent" data-lm-draw pathLength="1" d="M142 103C152 101 160 90 172 82S190 72 200 70 220 56 236 48 260 38 270 34 288 26 295 21"/>
+              </svg>
+              <span class="sl-plot-dot" data-lm-pop style="left: 98.3%; top: 15%"></span>
+              <span class="sl-plot-marker" data-lm-drop style="right: 52.6%; top: 4px; bottom: 26.4%">Loop on</span>
+            </div>
+            <div class="sl-ranges"><span>LCP</span><span data-active>CVR</span><span>NPS</span><span>CLS</span><span data-add aria-label="Add a metric">+</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Goals strip -->
+  <section class="sl-section" data-in-view="true" id="goals">
+    <div class="sl-container"><div class="sl-heading" data-lm-rise>
+      <h2 class="sl-h1">Set your own goal</h2>
+      <p>Root turns scattered signals into one clear priority, then gathers the evidence and does the work.</p>
+    </div></div>
+    <div class="lm-strip" id="strip" tabindex="0" aria-label="Example goals">
+      <div class="lm-strip-track">
+        <article class="lm-strip-card" aria-label="Fewer support tickets"><div class="sl-glass">
+          <div class="sl-glass-head" data-lm-at=".5" style="--lm-span: .26">
+            <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="var(--sl-border)" stroke-width="2.5"/><circle cx="17" cy="17" r="15" fill="none" stroke="var(--sl-accent)" stroke-width="2.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="22" transform="rotate(-90 17 17)" data-lm-at=".53" data-lm-as="gauge" style="--lm-span: .37"/></svg>
+            Fewer support tickets
+          </div>
+          <div class="sl-glass-grid">
+            <div class="sl-stack">
+              <p class="sl-tile sl-prompt" data-lm-at=".55">Turn repeated how-to questions into clearer screens</p>
+              <div class="sl-pills">
+                <span class="sl-tile sl-pill" data-lm-at=".61" style="--lm-span: .24">Help desk</span>
+                <span class="sl-tile sl-pill sl-pill-grow" data-lm-at=".67" style="--lm-span: .24">
+                  <span class="lm-reel" style="--lm-reel-step: 18px; width: 18px; flex: none" aria-hidden="true"><span class="lm-reel-track">
+                    <span><svg class="lm-spin" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-dasharray="3 3"/></svg></span>
+                    <span><svg class="lm-spin" width="16" height="16" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1-6 6" fill="none" stroke="var(--sl-accent)" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5" cy="4" r="2"/><circle cx="11" cy="12" r="2"/><path d="M5 6v6h4"/></svg></span>
+                    <span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--sl-accent)" stroke-width="1.8" stroke-linecap="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg></span>
+                  </span></span>
+                  <span class="lm-swap"><span data-lm-item>Replace vague error toasts with clear recovery steps</span><span data-lm-item>Writing the fix and its tests</span><span data-lm-item>Pull request #418 is ready (+84 −19)</span><span data-lm-item>Merged #418: tickets down 22% this week</span></span>
+                  <span class="lm-swap sl-state" data-lm-at=".73" data-lm-as="pop" style="--lm-span: .22"><span data-lm-item>Idea</span><span data-lm-item>Coding</span><span data-lm-item>Open PR</span><span data-lm-item>Merged</span></span>
+                </span>
+              </div>
+            </div>
+            <div class="sl-tile sl-metric-tile" data-lm-at=".58" style="--lm-span: .22">
+              <span class="sl-label" data-lm-at=".64" style="--lm-span: .22">Tickets / active users</span>
+              <svg class="area" viewBox="0 0 165 67" preserveAspectRatio="none" aria-hidden="true" data-lm-at=".64" data-lm-as="wipe" style="--lm-span: .34"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="67" gradientUnits="userSpaceOnUse"><stop stop-color="#4f44e1" stop-opacity=".5"/><stop offset="1" stop-color="#7bfff1" stop-opacity="0"/></linearGradient></defs><path d="M41.8 6.4 0 0v67h165V40l-29.5-18.1c-7-4.3-15-6.3-23.2-5.9l-17.3 1c-3.7.2-7.5-.1-11.1-1L41.8 6.4Z" fill="url(#g1)"/></svg>
+              <span class="value" data-lm-at=".70" style="--lm-span: .24">0.12</span>
+              <span class="delta" data-lm-at=".75" style="--lm-span: .23">−22%</span>
+            </div>
+          </div>
+        </div></article>
+        <article class="lm-strip-card" aria-label="Recover failed payments"><div class="sl-glass">
+          <div class="sl-glass-head" data-lm-at=".5" style="--lm-span: .26">Recover failed payments</div>
+          <div class="sl-glass-grid">
+            <div class="sl-stack">
+              <p class="sl-tile sl-prompt" data-lm-at=".55">Retry cards the bank declined for a soft reason</p>
+              <div class="sl-pills"><span class="sl-tile sl-pill" data-lm-at=".61" style="--lm-span: .24">Billing</span><span class="sl-tile sl-pill sl-pill-grow" data-lm-at=".67" style="--lm-span: .24"><span class="lm-swap"><span data-lm-item>Schedule retries at the card's usual pay time</span><span data-lm-item>Writing the retry job</span><span data-lm-item>Pull request #427 is ready</span><span data-lm-item>Merged #427: 14% more recovered</span></span><span class="lm-swap sl-state"><span data-lm-item>Idea</span><span data-lm-item>Coding</span><span data-lm-item>Open PR</span><span data-lm-item>Merged</span></span></span></div>
+            </div>
+            <div class="sl-tile sl-metric-tile" data-lm-at=".58" style="--lm-span: .22">
+              <span class="sl-label">Recovered / week</span>
+              <div class="sl-funnel" data-lm-at=".66" data-lm-as="grow" style="--lm-span: .3"><span style="--h: 96%"></span><span style="--h: 86%"></span><span style="--h: 90%"></span><span style="--h: 76%"></span><span style="--h: 66%"></span><span style="--h: 56%"></span></div>
+              <span class="value" data-lm-at=".70" style="--lm-span: .24">$41k</span>
+            </div>
+          </div>
+        </div></article>
+        <article class="lm-strip-card" aria-label="Faster first run"><div class="sl-glass">
+          <div class="sl-glass-head" data-lm-at=".5" style="--lm-span: .26">Faster first run</div>
+          <div class="sl-glass-grid">
+            <div class="sl-stack">
+              <p class="sl-tile sl-prompt" data-lm-at=".55">Get every new account to its first result</p>
+              <div class="sl-pills"><span class="sl-tile sl-pill" data-lm-at=".61" style="--lm-span: .24">Analytics</span><span class="sl-tile sl-pill sl-pill-grow" data-lm-at=".67" style="--lm-span: .24"><span class="lm-swap"><span data-lm-item>Pre-fill workspace defaults in step two</span><span data-lm-item>Writing the setup changes</span><span data-lm-item>Pull request #431 is ready</span><span data-lm-item>Merged #431: setup done up 9%</span></span><span class="lm-swap sl-state"><span data-lm-item>Idea</span><span data-lm-item>Coding</span><span data-lm-item>Open PR</span><span data-lm-item>Merged</span></span></span></div>
+            </div>
+            <div class="sl-tile sl-metric-tile" data-lm-at=".58" style="--lm-span: .22">
+              <span class="sl-label">Setup completed</span>
+              <svg class="area" viewBox="0 0 165 67" preserveAspectRatio="none" aria-hidden="true" data-lm-at=".64" data-lm-as="wipe" style="--lm-span: .34"><path d="M0 18C24 18 44 16 68 12.5 96 8.5 126 3.5 165 1v66H0V18Z" fill="url(#g1)"/></svg>
+              <span class="value" data-lm-at=".70" style="--lm-span: .24">68%</span>
+            </div>
+          </div>
+        </div></article>
+        <article class="lm-strip-card" aria-label="Fewer errors"><div class="sl-glass">
+          <div class="sl-glass-head" data-lm-at=".5" style="--lm-span: .26">Fewer errors</div>
+          <div class="sl-glass-grid">
+            <div class="sl-stack">
+              <p class="sl-tile sl-prompt" data-lm-at=".55">Make errors something users almost never see</p>
+              <div class="sl-pills"><span class="sl-tile sl-pill" data-lm-at=".61" style="--lm-span: .24">Error tracker</span><span class="sl-tile sl-pill sl-pill-grow" data-lm-at=".67" style="--lm-span: .24"><span class="lm-swap"><span data-lm-item>Guard the session restore when two tabs race</span><span data-lm-item>Writing the guard and its tests</span><span data-lm-item>Pull request #440 is ready</span><span data-lm-item>Merged #440: errors down 19%</span></span><span class="lm-swap sl-state"><span data-lm-item>Idea</span><span data-lm-item>Coding</span><span data-lm-item>Open PR</span><span data-lm-item>Merged</span></span></span></div>
+            </div>
+            <div class="sl-tile sl-metric-tile" data-lm-at=".58" style="--lm-span: .22">
+              <span class="sl-label">Errors / week</span>
+              <div class="sl-funnel" data-lm-at=".66" data-lm-as="grow" style="--lm-span: .3"><span style="--h: 96%"></span><span style="--h: 90%"></span><span style="--h: 76%"></span><span style="--h: 56%"></span><span style="--h: 46%"></span><span style="--h: 36%"></span></div>
+              <span class="value" data-lm-at=".70" style="--lm-span: .24">38</span>
+            </div>
+          </div>
+        </div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapters -->
+  <section class="sl-section sl-container" id="chapters">
+    <div class="chapters">
+      <div class="sl-chapter" data-in-view="true">
+        <div class="sl-chapter-copy" data-lm-rise>
+          <div class="sl-chapter-side" aria-hidden="true"><span class="sl-chapter-dot"></span>
+            <svg class="sl-chapter-icon" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="11" width="20" height="15" rx="3"/><path d="M17 11V6m-3 0h6M12.5 18.5h.01M21.5 18.5h.01M4 16v5M30 16v5"/></svg></div>
+          <div class="sl-chapter-text">
+            <h2 class="sl-h2">Starts before you ask<br>so nothing waits on you</h2>
+            <p class="sl-body">Other tools wait for a prompt and leave you to join the steps. Root notices, ships, and keeps watching the number.</p>
+          </div>
+        </div>
+        <div class="sl-panel" data-lm-rise>
+          <ol class="sl-rail lm-rail" id="rail">
+            <li data-lm-item><span class="lm-rail-dot"></span><span class="lm-rail-line"></span><div class="body"><p class="sl-label">Notice</p><p class="detail">Flags /checkout at 4.2s, unprompted</p></div></li>
+            <li data-lm-item><span class="lm-rail-dot"></span><span class="lm-rail-line"></span><div class="body"><p class="sl-label">Change</p><p class="detail">Adds tracing, drafts the fix, opens the PR</p></div></li>
+            <li data-lm-item><span class="lm-rail-dot"></span><span class="lm-rail-line"></span><div class="body"><p class="sl-label">Measure</p><p class="detail">Watches p95 across every PR: 1.1s</p></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="sl-chapter" data-flip data-in-view="true">
+        <div class="sl-chapter-copy" data-flip data-lm-rise>
+          <div class="sl-chapter-side" aria-hidden="true"><span class="sl-chapter-dot"></span>
+            <svg class="sl-chapter-icon" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="3"/><circle cx="10" cy="26" r="3"/><circle cx="24" cy="18" r="3"/><path d="M10 11v12M24 15c0-4-3-6-8-6h-3"/></svg></div>
+          <div class="sl-chapter-text">
+            <h2 class="sl-h2">Pull requests,<br>ready to merge</h2>
+            <p class="sl-body">Root opens the pull request in your repository, leaves the merge to you, and files the follow-up in your tracker in one click.</p>
+          </div>
+        </div>
+        <div class="sl-panel" data-lm-rise id="prs">
+          <div class="sl-stage-reel">
+            <div class="lm-reel" aria-hidden="true"><div class="lm-reel-track">
+              <span><svg class="lm-spin" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#f5a623" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/></svg></span>
+              <span><svg class="lm-spin" width="40" height="40" viewBox="0 0 40 40"><path d="M20 4a16 16 0 1 1-16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+              <span><svg class="lm-throb" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="10" r="4"/><circle cx="28" cy="30" r="4"/><path d="M12 14v16h12"/></svg></span>
+              <span><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m9 21 7 7 15-16"/></svg></span>
+            </div></div>
+            <div class="lm-swap"><span data-lm-item>Idea</span><span data-lm-item>Coding</span><span data-lm-item>Open PR</span><span data-lm-item>Merged</span></div>
+          </div>
+          <div class="sl-split"><span>Write the code ✦</span><span>Send to tracker</span></div>
+        </div>
+      </div>
+
+      <div class="sl-chapter" data-in-view="true">
+        <div class="sl-chapter-copy" data-lm-rise>
+          <div class="sl-chapter-side" aria-hidden="true"><span class="sl-chapter-dot"></span>
+            <svg class="sl-chapter-icon" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="26" height="22" rx="2"/><path d="m10 13 4 4-4 4M17 21h7"/></svg></div>
+          <div class="sl-chapter-text">
+            <h2 class="sl-h2">Learns from every pass</h2>
+            <p class="sl-body">Most agents stop after one pull request. Root checks whether the number moved, notes what worked, and changes what it tries next.</p>
+          </div>
+        </div>
+        <div class="sl-panel" data-lm-rise data-in-view="true">
+          <div class="sl-terminal" data-lm-rows>
+            <div style="--lm-index: 0"><strong>PASS 1 · MERGED</strong><br>Parallel API calls · /search p95 3.4s → 1.9s</div>
+            <div style="--lm-index: 1"><strong>REVIEW</strong><br>Goal under 1s not met · the API change helped, image tweak didn't</div>
+            <div style="--lm-index: 2"><strong>PASS 2 · NEXT</strong><br>Re-ranked ideas → shipped edge cache · 0.8s ✓<span class="lm-cursor" aria-hidden="true"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow -->
+  <section class="sl-section sl-container" data-in-view="true">
+    <div class="sl-heading" data-lm-rise>
+      <h2 class="sl-h1">Fits where you work</h2>
+      <p style="font-family: var(--sl-font)">Root comes to you, wherever the work happens.</p>
+    </div>
+    <div class="flow-grid">
+      <article class="sl-card flow-card" data-lm-tilt data-in-view="true" style="--lm-index: 0">
+        <div class="sl-window"><div class="sl-window-chrome"><i></i><i></i><i></i><span>app.root.example</span></div>
+          <div class="mock"><div class="mock-row" data-active><i></i>Faster checkout<b>Active</b></div><div class="mock-row"><i></i>Fewer support tickets</div><div class="mock-row"><i></i>Recover failed payments</div></div></div>
+        <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M9 9v11"/></svg>Web</h3>
+        <p>Home base for every goal. Inspect the evidence, preview fixes, and review pull requests in one place.</p>
+      </article>
+      <article class="sl-card flow-card" data-lm-tilt data-in-view="true" style="--lm-index: 1">
+        <div class="sl-window"><div class="sl-window-chrome"><i></i><i></i><i></i><span>chat.example</span></div>
+          <div class="mock"><p class="sl-caption"># root-digest</p><div class="mock-row"><i></i>Daily digest: 4 new ideas</div><div class="mock-row" data-active><i></i>P1 Speed up first paint<b>New</b></div><div class="mock-row"><i></i>P2 Clearer error toasts</div></div></div>
+        <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 5h14v10H9l-4 4V5Z"/></svg>Chat</h3>
+        <p>Prioritised digests in your team channel. Share a finding or start the work without leaving the thread.</p>
+      </article>
+      <article class="sl-card flow-card" data-lm-tilt data-in-view="true" style="--lm-index: 2">
+        <div class="sl-window sl-window-term" data-lm-rows>
+          <div style="--lm-index: 0"><span class="c"># 1. Connect a repository</span><br>$ root init</div>
+          <div style="--lm-index: 1; margin-top: 10px"><span class="c"># 2. The top three things to fix</span><br>$ root next --top 3</div>
+          <div style="--lm-index: 2; margin-top: 10px"><span class="c"># 3. Hand the spec to your coding agent</span><br>$ root pull checkout-speed | agent</div>
+          <div style="--lm-index: 3; margin-top: 10px"><span class="c"># 4. How the numbers are holding</span><br>$ root status<span class="lm-cursor" aria-hidden="true"></span></div>
+        </div>
+        <h3><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>Command line</h3>
+        <p>Pull priorities, evidence, and ready-to-build specs straight into your terminal or coding agent.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Stack -->
+  <section class="sl-section sl-container" data-in-view="true">
+    <div class="sl-heading" data-lm-rise>
+      <h2 class="sl-h1">One set of eyes<br>across your stack</h2>
+      <p>Reads the tools you already use and acts where it matters</p>
+    </div>
+    <div class="stack-grid">
+      <div class="sl-category" data-lm-tilt data-in-view="true" style="--lm-index: 0"><p class="sl-caption sl-muted">CODE &amp; AGENTS</p><div><span class="sl-chip">Repository</span><span class="sl-chip">Coding agent</span><span class="sl-chip">Editor</span><span class="sl-chip">MCP server</span></div></div>
+      <div class="sl-category" data-lm-tilt data-in-view="true" style="--lm-index: 1"><p class="sl-caption sl-muted">ANALYTICS &amp; WEB</p><div><span class="sl-chip">Search console</span><span class="sl-chip">Product analytics</span><span class="sl-chip">Web vitals</span><span class="sl-chip">Audits</span></div></div>
+      <div class="sl-category" data-lm-tilt data-in-view="true" style="--lm-index: 2"><p class="sl-caption sl-muted">ERRORS, SUPPORT &amp; DOCS</p><div><span class="sl-chip">Error tracker</span><span class="sl-chip">Issues</span><span class="sl-chip">Chat</span><span class="sl-chip">Help desk</span><span class="sl-chip">Docs</span></div></div>
+    </div>
+    <div class="sl-logobar" style="max-width: 1152px; margin-inline: auto; margin-top: 24px">
+      <div class="lm-marquee"><div class="lm-marquee-track" data-direction="left">
+        <i class="sl-logo" style="background:#ef6a5b"></i><i class="sl-logo" style="background:#3b82f6"></i><i class="sl-logo" style="background:#22c55e"></i><i class="sl-logo" style="background:#a855f7"></i><i class="sl-logo" style="background:#f59e0b"></i><i class="sl-logo" style="background:#0ea5e9"></i><i class="sl-logo" style="background:#111827"></i><i class="sl-logo" style="background:#ec4899"></i>
+      </div></div>
+      <span class="sl-caption sl-muted" style="flex: none">+200 integrations</span>
+      <div class="lm-marquee"><div class="lm-marquee-track">
+        <i class="sl-logo" style="background:#14b8a6"></i><i class="sl-logo" style="background:#6366f1"></i><i class="sl-logo" style="background:#f97316"></i><i class="sl-logo" style="background:#84cc16"></i><i class="sl-logo" style="background:#06b6d4"></i><i class="sl-logo" style="background:#e11d48"></i><i class="sl-logo" style="background:#8b5cf6"></i><i class="sl-logo" style="background:#facc15"></i>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="sl-footer" id="footer">
+  <div class="lm-horizon" aria-hidden="true"></div>
+  <div class="sl-footer-mark"><span class="word">Root</span><span class="sl-tag">Preview</span></div>
+  <div class="sl-footer-row">
+    <p class="sl-caption">A fictional product, for the specimen</p>
+    <nav aria-label="Footer">
+      <ul><li><a href="#top">Repository</a></li><li><a href="#top">Community</a></li><li><a href="#top">Changelog</a></li></ul>
+      <ul><li><a href="#top">Privacy</a></li><li><a href="#top">Terms</a></li></ul>
+    </nav>
+  </div>
+</footer>
+
+<script type="module">
+  import { mountOrbit, figureEight } from "./motion/js/orbit.js";
+  import { inView, stagger, scrollVars, sequence, dock, marquee, expandRow } from "./motion/js/choreo.js";
+  import { mountStrip } from "./motion/js/strip.js";
+
+  const rings = document.getElementById("rings");
+  mountOrbit(rings, { track: figureEight(), checkpoints: ["left", "innerRight", "right", "innerLeft"], labels: rings.querySelectorAll("[data-orbit-at]") });
+  // The orbit's glow and system come in with the right glyph, scaled up from 94%.
+  for (const layer of rings.querySelectorAll(".lm-orbit-glow, .lm-orbit-system")) {
+    layer.setAttribute("data-lm-enter", "loop");
+    layer.style.setProperty("--lm-delay", "660ms");
+  }
+
+  const loops = document.getElementById("loops");
+  stagger(loops);
+  expandRow(loops);
+  inView(document);
+  scrollVars(document.getElementById("stage"));
+  scrollVars(document.getElementById("footer"));
+  dock(document.querySelector(".sl-dock"));
+  for (const t of document.querySelectorAll(".lm-marquee-track")) marquee(t);
+  sequence(document.getElementById("rail"), { interval: 2400, hold: 600 });
+  sequence(document.getElementById("prs"), { interval: 1400 });
+
+  // The strip moves on when the centre card's task finishes, like the source.
+  const stripEl = document.getElementById("strip");
+  const strip = mountStrip(stripEl);
+  const tasks = sequence(stripEl, { interval: 950, onEnd: () => { strip.next(); tasks.reset(); } });
+</script>
+</body>
+</html>
