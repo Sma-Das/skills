@@ -123,6 +123,18 @@ npx skills add Sma-Das/skills --skill stitch-loop-style
 | ![Stitch Loop style glass strip, light](skills/stitch-loop-style/assets/goals-light.png) | ![Stitch Loop style glass strip, dark](skills/stitch-loop-style/assets/goals-dark.png) |
 | ![Stitch Loop style agent cards, the hovered one widened with its chart](skills/stitch-loop-style/assets/agents-light.png) | ![Stitch Loop style chapters with a step rail](skills/stitch-loop-style/assets/chapters-light.png) |
 
+### Glyph stream motion
+
+[glyph-stream-motion](skills/glyph-stream-motion/SKILL.md) builds a short product film from a field of moving characters. The brackets pick out a tile, the tile joins a stack of turning cubes, and the rows stretch into streamers that carry orange bars across the screen. A circle opens through the streamers to bring back the rays from the first shot.
+
+The [motion catalog](skills/glyph-stream-motion/references/catalog.md) follows the [reference film](https://x.com/i/status/2133571424124338343) frame by frame. The [Canvas demo](skills/glyph-stream-motion/assets/demo.html) opens directly from disk. It uses a fictional product, Lattice. Bring your own copy and change the timing on one clock.
+
+```sh
+npx skills add Sma-Das/skills --skill glyph-stream-motion
+```
+
+![Twelve frames of the Lattice film, from the construction grid through the cube turn and streamers to the closing mark](skills/glyph-stream-motion/assets/filmstrip.png)
+
 ### Morphing icons
 
 [morphing-icons](skills/morphing-icons/SKILL.md) builds icons that morph into one another by moving three SVG lines, following Benji Taylor's [Morphing icons with Claude](https://benji.org/morphing-icons-with-claude). Menu becomes close, play becomes pause, and arrows and chevrons turn instead of warping. It includes:
@@ -169,6 +181,7 @@ The skills work with agents that support the [Agent Skills format](https://agent
 - “Use bendingspoons-style to rebuild our home page with our own products, name, and copy.”
 - “Use stitch-loop-motion to put an orbit around our sign-up button and make the dashboard cards enter like Stitch Loop.”
 - “Use stitch-loop-style to rebuild our landing page with our name, features, and copy.”
+- “Use glyph-stream-motion to turn our launch copy into a 20-second film. Keep the cube turn and let the streamers carry the eye across the frame.”
 - “Use little-touches to find the moments in our send flow that deserve small details, and build them.”
 - “Use interface-polish to improve this app's typography, controls, and narrow-pane behavior without changing its visual identity.”
 
@@ -201,6 +214,7 @@ node --test skills/morphing-icons/assets/js/icons.test.mjs
 node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
 node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
+node --test skills/glyph-stream-motion/assets/engine.test.mjs
 bash skills/hairline-stack/scripts/scaffold.sh /tmp/hairline-example example.com/hairline-example "Example dashboard"
 cd /tmp/hairline-example/web/ui
 npm install
@@ -218,3 +232,5 @@ The scaffold requires Node 22 and Go 1.22 or newer. Commit the generated npm loc
 ## License
 
 Instructions, code, and original assets are MIT licensed; see [LICENSE](LICENSE). The bundled DM Sans font uses the SIL Open Font License; retain [FONT-LICENSE.txt](skills/hairline-ui/assets/FONT-LICENSE.txt) when redistributing it.
+
+Geist and Geist Mono also use the SIL Open Font License. Keep [OFL.txt](skills/glyph-stream-motion/assets/fonts/OFL.txt) with the fonts.

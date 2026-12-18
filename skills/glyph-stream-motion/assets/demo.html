@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice — glyph stream motion</title>
+<style>
+@font-face { font-family: "Geist"; src: url(fonts/Geist-wght.ttf) format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/GeistMono-wght.ttf) format("truetype"); font-weight: 100 900; }
+html, body { margin: 0; height: 100%; background: #011010; overflow: hidden; }
+body { display: grid; place-items: center; font: 12px/1.2 "Geist Mono", ui-monospace, monospace; color: #8FC4B8; }
+canvas { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; display: block; }
+#hud { position: fixed; left: 16px; bottom: 12px; right: 16px; display: flex; gap: 12px; align-items: center; opacity: 0; transition: opacity .2s; }
+body:hover #hud, #hud:focus-within, body.paused #hud { opacity: 1; }
+#hud input { flex: 1; accent-color: #FF5500; }
+#hud button { background: none; border: 1px solid #3D6E63; color: #D4E8E2; font: inherit; padding: 4px 10px; cursor: pointer; }
+body.capture #hud { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080" aria-label="Animated product introduction"></canvas>
+<div id="hud"><button id="pp">pause</button><input id="scrub" type="range" aria-label="Frame" min="0" max="1079" step="1" value="0"><span id="tc">0.00</span></div>
+<script src="engine.js"></script>
+<script>
+(async () => {
+  const capture = new URLSearchParams(location.search).has('capture');
+  if (capture) document.body.classList.add('capture');
+  const cv = document.getElementById('c');
+  // Supply { product, text, timeline } here to re-cut the film.
+  const duration = await Promo.init(cv);
+  const pp = document.getElementById('pp'), scrub = document.getElementById('scrub'), tc = document.getElementById('tc');
+  scrub.max = Math.ceil(duration * Promo.FPS) - 1;
+  let playing = !capture && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let origin = performance.now(), held = 0, last = -1;
+  const now = () => playing ? ((performance.now() - origin) / 1000) % duration : held;
+  function draw() {
+    const frame = Math.floor(now() * Promo.FPS + 1e-6);
+    if (last === frame) return;
+    last = frame;
+    Promo.renderAt(frame / Promo.FPS);
+    scrub.value = frame;
+    tc.textContent = (frame / Promo.FPS).toFixed(2);
+  }
+  function updateButton() {
+    pp.textContent = playing ? 'pause' : 'play';
+    document.body.classList.toggle('paused', !playing);
+  }
+  pp.onclick = () => {
+    if (playing) held = now();
+    else origin = performance.now() - held * 1000;
+    playing = !playing;
+    updateButton();
+  };
+  scrub.oninput = () => {
+    held = Number(scrub.value) / Promo.FPS;
+    if (playing) origin = performance.now() - held * 1000;
+    draw();
+  };
+  addEventListener('keydown', e => {
+    if (e.code === 'Space' && e.target !== pp) { e.preventDefault(); pp.click(); }
+  });
+  updateButton();
+  draw();
+  window.ready = true;
+  if (!capture) requestAnimationFrame(function loop() {
+    if (playing) draw();
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>

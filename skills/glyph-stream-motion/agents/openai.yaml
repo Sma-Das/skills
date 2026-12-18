@@ -1,0 +1,3 @@
+interface:
+  display_name: "Glyph Stream Motion"
+  short_description: "Animate type, turning glyph cubes and flowing streamers"
