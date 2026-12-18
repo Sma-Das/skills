@@ -47,7 +47,7 @@ The measurements assume one desktop headline line and two on a phone. Let real c
 | Live frame, setup frame, code surface | `#1f72ff`, `#1f1f1f`, `#262626` |
 | Closing illustration grounds | `#c1e4d9`, `#f7f7f7`, `#c3f0ff` |
 
-The source stayed light under a dark system preference. Preserve the dark terminal and footer against the paper. Some small grey labels and white-on-orange text have low contrast. Keep the reference hues for decoration and choose stronger text or fill colours for controls.
+The source stayed light under a dark system preference. Preserve the dark terminal and footer against the paper. The original nav on paper measures 2.21:1, white on orange 3.21:1, and blue on the cyan badge 3.80:1. Keep the reference hues for decoration and choose stronger text or fill colours for controls. The same bright orange works well for the terminal prompt at 5.13:1 on charcoal.
 
 | Role | Desktop size / line | Weight | Tracking | Phone adjustment |
 | --- | --- | ---: | --- | --- |
