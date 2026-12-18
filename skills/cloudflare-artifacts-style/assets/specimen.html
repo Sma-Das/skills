@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewater preview SDK</title>
+<meta name="description" content="Specimen page for the cloudflare-artifacts-style skill, built around Tidewater, a fictional preview environments SDK.">
+<link rel="stylesheet" href="artifacts.css">
+<script src="artifacts.js" defer></script>
+<style>
+  html { background: #fdfdfd; scroll-behavior: smooth; }
+  body { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .ta-skip { position: absolute; left: 16px; top: -48px; z-index: 50; padding: 8px 12px; background: #1f1f1f; color: #fff; }
+  .ta-skip:focus { top: 8px; }
+</style>
+</head>
+<body>
+<div class="ta" data-ta-trail>
+<a class="ta-skip" href="#main">Skip to content</a>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-mark" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2.5 5.5c2.6-2.6 5.2-2.6 7.8 0s5.2 2.6 7.8 0 5.2-2.6 9.4-.6"/><path d="M2.5 11c2.6-2.6 5.2-2.6 7.8 0s5.2 2.6 7.8 0 5.2-2.6 9.4-.6"/><path d="M2.5 16.5c2.6-2.6 5.2-2.6 7.8 0s5.2 2.6 7.8 0 5.2-2.6 9.4-.6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 3.5v-1h-8v8h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="4.5" cy="3.5" r="1.6"/><circle cx="4.5" cy="12.5" r="1.6"/><circle cx="11.5" cy="5.5" r="1.6"/><path d="M4.5 5.1v5.8M11.5 7.1c0 2.4-2 3-5.4 3.9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2.5v11M2.5 8h11"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l3-3 3 3M5 10l3 3 3-3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 18 18"><path fill="currentColor" d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h4l1.6 1.8H15a1.5 1.5 0 0 1 1.5 1.5v7.7A1.5 1.5 0 0 1 15 15.5H3A1.5 1.5 0 0 1 1.5 14z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3.5 2.5l9 4.2-3.9 1.2-1.4 4.1z"/><path d="M8.6 7.9l3.6 3.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-code" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></symbol>
+    <symbol id="i-log" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M5.5 7.5h5M5.5 10h5M5.5 12.5h3"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5h3l1.8-4 3.2 8 1.8-4h3.2"/></symbol>
+    <!-- wiring -->
+    <symbol id="w-arc" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 30A26 26 0 0 1 30 4"/></symbol>
+    <symbol id="w-pin" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="9" r="4"/><path d="M16 13v19"/></symbol>
+    <symbol id="w-tri" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 21l6-10 6 10z"/><path d="M19 21h13"/></symbol>
+    <symbol id="w-node" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="16" r="4" fill="currentColor"/><path d="M14 16h18"/></symbol>
+    <symbol id="w-sq" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="12" y="11" width="9" height="9"/><path d="M0 15.5h12"/></symbol>
+    <symbol id="w-dia" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 9l6 7-6 7-6-7z"/><path d="M0 16h10"/></symbol>
+    <symbol id="w-dash" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 16h30"/></symbol>
+    <!-- CTA glyphs: four original geometric marks -->
+    <symbol id="g-ring" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="6.6"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></symbol>
+    <symbol id="g-hex" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 1.8l6.2 3.6v7.2L9 16.2l-6.2-3.6V5.4z"/><path d="M9 1.8v14.4"/></symbol>
+    <symbol id="g-tri" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 2.2l7 12.6H2z"/><path d="M5.5 9.5h7"/></symbol>
+    <symbol id="g-frame" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.2" y="2.2" width="13.6" height="13.6"/><path d="M9 5l4 4-4 4-4-4z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<template id="ta-setup-prompt">Set up per-branch preview environments for this repository.
+
+1. Find the framework, package manager and build command, and how this project deploys today.
+2. Add config that builds every pushed branch and serves it at its own preview URL. Use the hosting provider this project already uses.
+3. Post the preview URL on each pull request, and remove a preview when its branch is deleted.
+4. Keep secrets out of the repo. Read them from the provider's environment settings.
+5. Show me the files you changed and how to test one preview end to end.
+
+Note: "Tidewater" is a fictional product from a design specimen. Don't install a package by that name.</template>
+
+<div class="ta-shell ta-flow">
+  <!-- hatch cells and wiring, placed in cells from the shell centre -->
+  <div class="ta-decor" aria-hidden="true">
+    <i class="ta-hatch" style="--x:5;--y:1;--h:2"></i>
+    <i class="ta-hatch" style="--x:14;--y:2;--w:2;--h:2"></i>
+    <i class="ta-hatch" style="--x:-12;--y:2"></i>
+    <i class="ta-hatch" style="--x:-18;--y:6"></i>
+    <i class="ta-hatch" style="--x:11;--y:8;--w:2;--h:2"></i>
+    <i class="ta-hatch" style="--x:-15;--y:9;--w:2"></i>
+    <i class="ta-hatch" style="--x:16;--y:12"></i>
+    <i class="ta-hatch" style="--x:-4;--y:15;--w:2"></i>
+    <i class="ta-hatch" style="--x:8;--y:15;--h:2"></i>
+    <i class="ta-hatch" style="--x:-17;--y:15"></i>
+    <i class="ta-hatch" style="--x:-10;--y:18;--w:2;--h:2"></i>
+    <i class="ta-hatch" style="--x:1;--y:18"></i>
+    <i class="ta-hatch" style="--x:12;--y:18;--w:2;--h:2"></i>
+    <span class="ta-wire" style="--x:-17;--y:2"><svg><use href="#w-arc"/></svg></span>
+    <span class="ta-wire" style="--x:-13;--y:4"><svg><use href="#w-pin"/></svg></span>
+    <span class="ta-wire" style="--x:-18;--y:4"><svg><use href="#w-tri"/></svg></span>
+    <span class="ta-wire" style="--x:-17;--y:7"><svg><use href="#w-node"/></svg></span>
+    <span class="ta-wire" style="--x:-15;--y:11"><svg><use href="#w-sq"/></svg></span>
+    <span class="ta-wire" style="--x:-16;--y:17"><svg><use href="#w-dia"/></svg></span>
+    <span class="ta-wire" style="--x:-14;--y:19"><svg><use href="#w-tri"/></svg></span>
+    <span class="ta-wire" style="--x:5;--y:20"><svg><use href="#w-dia"/></svg></span>
+    <span class="ta-wire" style="--x:14;--y:7"><svg><use href="#w-sq"/></svg></span>
+    <span class="ta-wire" style="--x:17;--y:4"><svg><use href="#w-arc"/></svg></span>
+    <span class="ta-wire" style="--x:9;--y:3"><svg><use href="#w-dash"/></svg></span>
+    <span class="ta-wire" style="--x:15;--y:16"><svg><use href="#w-arc"/></svg></span>
+    <span class="ta-wire" style="--x:-9;--y:21"><svg><use href="#w-dash"/></svg></span>
+  </div>
+
+  <header class="ta-nav">
+    <a class="ta-brand" href="#top" id="top" aria-label="Tidewater home">
+      <svg class="ta-mark" aria-hidden="true"><use href="#i-mark"/></svg>Tidewater
+    </a>
+    <nav class="ta-nav__links" aria-label="Main">
+      <a class="ta-nav__link" href="#features" style="--w:4">Features</a>
+      <a class="ta-nav__link" href="#try" style="--w:3" data-ta-select-tab="tab-demo">Try it</a>
+      <a class="ta-nav__link" href="#try" style="--w:4" data-ta-select-tab="tab-start">Get started</a>
+      <div class="ta-nav__docs">
+        <button class="ta-nav__link" type="button" style="--w:3" data-ta-disclosure aria-controls="docs-pop" aria-expanded="false">Docs<svg class="ta-ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+        <div class="ta-pop" id="docs-pop" hidden>
+          <a href="#try" data-ta-select-tab="tab-start">Quick start<span>Init, config and first push</span></a>
+          <a href="#commands">CLI commands<span>init, preview, promote</span></a>
+          <a href="#logs">Log files<span>Build, deploy and edge logs</span></a>
+        </div>
+      </div>
+    </nav>
+    <button class="ta-menu-btn" type="button" style="--w:4" data-ta-disclosure aria-controls="menu" aria-expanded="false">Menu<svg class="ta-ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <nav class="ta-menu" id="menu" aria-label="Main" hidden>
+      <a href="#features">Features<span>Previews, routes, diffs and logs</span></a>
+      <a href="#try" data-ta-select-tab="tab-demo">Try it<span>A live console you can type into</span></a>
+      <a href="#try" data-ta-select-tab="tab-start">Get started<span>Three steps to your first preview</span></a>
+      <a href="#commands">Docs<span>CLI commands and setup prompt</span></a>
+    </nav>
+  </header>
+
+  <main id="main" class="ta-flow">
+    <!-- hero -->
+    <section class="ta-flow ta-pad-4" aria-labelledby="hero-title">
+      <p class="ta-eyebrow ta-skip-2">Preview SDK</p>
+      <h1 id="hero-title" class="ta-block ta-h1 ta-center ta-skip-1" data-ta-snap>Ship every branch to a URL</h1>
+      <p class="ta-block ta-lede ta-center" data-ta-snap>Tidewater gives every branch, pull request and agent run its own live preview. Review real pages with one CLI and drop-in review panels.</p>
+      <div class="ta-block ta-term ta-skip-1" data-ta-snap>
+        <div class="ta-term__row">
+          <span class="ta-term__label">CLI</span>
+          <code class="ta-term__cmd"><span class="ta-term__ps" aria-hidden="true">$</span><span id="cmd-init">tide init</span></code>
+          <button class="ta-copy" type="button" data-ta-copy-target="#cmd-init" data-ta-copy-label="command" aria-label="Copy command: tide init"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+        </div>
+        <div class="ta-term__row">
+          <span class="ta-term__label">Preview</span>
+          <code class="ta-term__cmd"><span class="ta-term__ps" aria-hidden="true">$</span><span id="cmd-preview">tide preview feat/login</span></code>
+          <button class="ta-copy" type="button" data-ta-copy-target="#cmd-preview" data-ta-copy-label="command" aria-label="Copy command: tide preview feat/login"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+        </div>
+      </div>
+      <button class="ta-block ta-cta ta-skip-1" type="button" data-ta-copy-target="#ta-setup-prompt" data-ta-copy-label="setup prompt" aria-label="Set up with agent: copy setup prompt">
+        <span class="ta-roll" aria-hidden="true"><span><span>Set up with agent</span><span>Copy setup prompt</span><span>Prompt copied</span><span>Copy it by hand</span></span></span>
+        <span class="ta-cta__div" aria-hidden="true"></span>
+        <span class="ta-cta__glyphs" aria-hidden="true"><svg><use href="#g-ring"/></svg><svg><use href="#g-hex"/></svg><svg><use href="#g-tri"/></svg><svg><use href="#g-frame"/></svg></span>
+      </button>
+    </section>
+
+    <!-- features -->
+    <section id="features" class="ta-flow" aria-labelledby="features-label">
+      <h2 id="features-label" class="ta-block ta-block--left ta-label">What every branch gets</h2>
+      <div class="ta-features">
+
+        <article class="ta-feature ta-feature--1" data-ta-snap>
+          <h3 class="ta-feature__title">Open a preview</h3>
+          <p class="ta-feature__copy">Name a branch and a fresh preview is building before review starts.</p>
+          <div class="ta-strip" data-ta-strip data-ta-names="try-dark-nav,fix-footer,feat-search,perf-images">
+            <button class="ta-new" type="button" data-ta-new><span class="ta-new__plus" aria-hidden="true"><svg class="ta-ico"><use href="#i-plus"/></svg></span>New preview</button>
+            <div class="ta-pcard ta-card">
+              <div class="ta-pcard__top"><span class="ta-iconbox"><svg class="ta-ico" aria-hidden="true"><use href="#i-pulse"/></svg></span><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg></div>
+              <div class="ta-pcard__name">feat-login</div>
+              <div class="ta-pcard__meta"><span class="ta-pill"><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg>main</span><span class="ta-pcard__time">1m ago</span></div>
+            </div>
+            <div class="ta-pcard ta-card">
+              <div class="ta-pcard__top"><span class="ta-iconbox"><svg class="ta-ico" aria-hidden="true"><use href="#i-log"/></svg></span><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg></div>
+              <div class="ta-pcard__name">docs-refresh</div>
+              <div class="ta-pcard__meta"><span class="ta-pill"><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg>main</span><span class="ta-pcard__time">9m ago</span></div>
+            </div>
+            <div class="ta-pcard ta-card">
+              <div class="ta-pcard__top"><span class="ta-iconbox"><svg class="ta-ico" aria-hidden="true"><use href="#i-code"/></svg></span><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg></div>
+              <div class="ta-pcard__name">fix-pricing</div>
+              <div class="ta-pcard__meta"><span class="ta-pill"><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg>main</span><span class="ta-pcard__time">1h ago</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ta-feature ta-feature--2" data-ta-snap>
+          <h3 class="ta-feature__title">Route any branch</h3>
+          <p class="ta-feature__copy">Give a branch its own subdomain and share the link.</p>
+          <form class="ta-route" data-ta-route="preview.example" novalidate>
+            <div class="ta-route__field">
+              <svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg>
+              <label class="ta-sr" for="route-branch">Branch name</label>
+              <input id="route-branch" name="branch" placeholder="feat/login" autocomplete="off" spellcheck="false">
+              <button class="ta-btn" type="submit">Route</button>
+            </div>
+            <div class="ta-route__out" data-ta-route-out><span>No route yet. Try feat/login.</span></div>
+          </form>
+        </article>
+
+        <article class="ta-feature ta-feature--3" data-ta-snap>
+          <h3 class="ta-feature__title">Browse the build</h3>
+          <p class="ta-feature__copy">Folders, files and build output in one tree, for every branch.</p>
+          <div class="ta-tree" data-ta-tree>
+            <div class="ta-tree__scroll">
+              <div class="ta-tree__bar"><button class="ta-pill" type="button" data-ta-cycle="main|feat/login|fix/pricing" aria-label="Switch branch"><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg><span data-ta-cycle-label>main</span><svg class="ta-ico" aria-hidden="true"><use href="#i-updown"/></svg></button></div>
+              <ul aria-label="Files">
+                <li><button class="ta-tree__row" type="button" aria-expanded="true" aria-controls="t-assets"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>assets</button>
+                  <ul id="t-assets" role="group">
+                    <li><button class="ta-tree__row" type="button" aria-expanded="false" aria-controls="t-fonts"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>fonts</button>
+                      <ul id="t-fonts" role="group" hidden><li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--cfg" aria-hidden="true">F</span>grotesk.woff2</button></li></ul></li>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--img" aria-hidden="true">IMG</span>cover.png</button></li>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--img" aria-hidden="true">SVG</span>buoy.svg</button></li>
+                  </ul></li>
+                <li><button class="ta-tree__row" type="button" aria-expanded="false" aria-controls="t-dist"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>dist</button>
+                  <ul id="t-dist" role="group" hidden>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--md" aria-hidden="true">&lt;&gt;</span>index.html</button></li>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--cfg" aria-hidden="true">JS</span>app.js</button></li>
+                  </ul></li>
+                <li><button class="ta-tree__row" type="button" aria-expanded="true" aria-controls="t-src"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>src</button>
+                  <ul id="t-src" role="group">
+                    <li><button class="ta-tree__row" type="button" aria-expanded="true" aria-controls="t-ui"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>panels</button>
+                      <ul id="t-ui" role="group">
+                        <li><button class="ta-tree__row" type="button" aria-current="true"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--tsx" aria-hidden="true"></span>Review.tsx</button></li>
+                        <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--tsx" aria-hidden="true"></span>Tide.tsx</button></li>
+                      </ul></li>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--ts" aria-hidden="true">TS</span>index.ts</button></li>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--ts" aria-hidden="true">TS</span>routes.ts</button></li>
+                    <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--css" aria-hidden="true">CSS</span>styles.css</button></li>
+                  </ul></li>
+                <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--md" aria-hidden="true">M</span>README.md</button></li>
+                <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--ts" aria-hidden="true">TS</span>tide.config.ts</button></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="ta-feature ta-feature--4" data-ta-snap>
+          <div class="ta-diff" role="img" aria-label="Diff of src/routes.ts: three lines added, two removed">
+            <div class="ta-diff__file"><span class="ta-fileico ta-fileico--ts">TS</span><span>src/<b>routes.ts</b></span><span>@@ -4,5 +4,6 @@</span></div>
+            <div class="ta-diff__code" aria-hidden="true">
+              <div class="ta-diff__line"><span>4</span><span>4</span><span></span><span>export const previews = [   <span class="ta-diff__c">// one per branch</span></span></div>
+              <div class="ta-diff__line"><span>5</span><span>5</span><span></span><span>  { branch: "main",       region: "use", ms: 41 },</span></div>
+              <div class="ta-diff__line ta-diff__line--del"><span>6</span><span></span><span>-</span><span>  { branch: <mark>"feat/nav"</mark>,   region: <mark>"use"</mark>, ms: 58 },</span></div>
+              <div class="ta-diff__line ta-diff__line--add"><span></span><span>6</span><span>+</span><span>  { branch: <mark>"feat/login"</mark>, region: <mark>"euw"</mark>, ms: 63 },</span></div>
+              <div class="ta-diff__line ta-diff__line--add"><span></span><span>7</span><span>+</span><span>  { branch: <mark>"fix/tide"</mark>,   region: <mark>"aps"</mark>, ms: 72 },</span></div>
+              <div class="ta-diff__line ta-diff__line--add"><span></span><span>8</span><span>+</span><span>  { branch: <mark>"docs/api"</mark>,   region: <mark>"use"</mark>, ms: 49 },</span></div>
+              <div class="ta-diff__line"><span>7</span><span>9</span><span></span><span>  { branch: "beta",       region: "euw", ms: 88 },</span></div>
+              <div class="ta-diff__line ta-diff__line--del"><span>8</span><span></span><span>-</span><span>  { branch: <mark>"spike/map"</mark>,  region: <mark>"aps"</mark>, ms: 190 },</span></div>
+            </div>
+          </div>
+          <div class="ta-feature__head">
+            <h3 class="ta-feature__title">Review the diff</h3>
+            <span class="ta-meter"><span class="ta-meter__add">+3</span><span class="ta-meter__del">−2</span><span class="ta-pips" aria-hidden="true"><i class="is-add"></i><i class="is-add"></i><i class="is-add"></i><i class="is-del"></i><i class="is-del"></i></span>1 file</span>
+          </div>
+          <p class="ta-feature__copy">See what changed between a preview and production.</p>
+        </article>
+
+        <article class="ta-feature ta-feature--5" data-ta-snap>
+          <h3 class="ta-feature__title">Promote when ready</h3>
+          <p class="ta-feature__copy">Send a reviewed preview to production in one step.</p>
+          <div class="ta-promote" data-ta-promote>
+            <div class="ta-promote__card ta-card">
+              <span class="ta-iconbox"><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg></span>
+              <span class="ta-promote__name"><b><span>tide/</span>feat-login</b><small>main · 14 files</small></span>
+              <button class="ta-btn ta-promote__btn" type="button" data-ta-promote-btn><svg class="ta-ico" aria-hidden="true"><use href="#i-up"/></svg>Promote<span class="ta-promote__count" data-ta-promote-count>12</span></button>
+            </div>
+            <div class="ta-promote__wire" aria-hidden="true"></div>
+            <span class="ta-promote__node">production</span>
+          </div>
+        </article>
+
+        <article class="ta-feature ta-feature--6" id="logs" data-ta-snap>
+          <div>
+            <h3 class="ta-feature__title">Logs for every build</h3>
+            <p class="ta-feature__copy">Build, deploy and edge logs stay with the branch that made them.</p>
+          </div>
+          <div class="ta-logs ta-card" data-ta-tabs>
+            <div class="ta-tabs__list" role="tablist" aria-label="Log files">
+              <button class="ta-logtab" role="tab" type="button" id="lt-build" aria-controls="lp-build" aria-selected="true"><svg class="ta-ico" aria-hidden="true"><use href="#i-log"/></svg>build.log</button>
+              <button class="ta-logtab" role="tab" type="button" id="lt-deploy" aria-controls="lp-deploy" aria-selected="false"><svg class="ta-ico" aria-hidden="true"><use href="#i-log"/></svg>deploy.log</button>
+              <button class="ta-logtab" role="tab" type="button" id="lt-edge" aria-controls="lp-edge" aria-selected="false"><svg class="ta-ico" aria-hidden="true"><use href="#i-pulse"/></svg>edge.log</button>
+              <button class="ta-logtab" role="tab" type="button" id="lt-json" aria-controls="lp-json" aria-selected="false"><svg class="ta-ico" aria-hidden="true"><use href="#i-code"/></svg>tide.json</button>
+            </div>
+            <div class="ta-log" role="tabpanel" id="lp-build" aria-labelledby="lt-build" tabindex="0"><time>12:04:11</time>  clone    feat/login @ 9c41e2a
+<time>12:04:15</time>  install  restored from cache (1.2s)
+<time>12:04:31</time>  build    142 modules <span class="ok">ok</span>
+<time>12:04:39</time>  test     38 passed
+<time>12:04:41</time>  ready    feat-login.preview.example</div>
+            <div class="ta-log" role="tabpanel" id="lp-deploy" aria-labelledby="lt-deploy" tabindex="0" hidden><time>12:04:41</time>  upload   61 files, 1.8 MB
+<time>12:04:43</time>  route    feat-login → build 9c41e2a
+<time>12:04:44</time>  check    / 200  /pricing 200
+<time>12:04:44</time>  <span class="warn">warn</span>     /beta returned 302
+<time>12:04:45</time>  live     <span class="ok">preview ready</span></div>
+            <div class="ta-log" role="tabpanel" id="lp-edge" aria-labelledby="lt-edge" tabindex="0" hidden><time>12:06:02</time>  GET /           200  18ms
+<time>12:06:05</time>  GET /pricing    200  22ms
+<time>12:06:09</time>  GET /beta       <span class="err">404</span>  9ms
+<time>12:06:12</time>  GET /assets/…   200  4ms</div>
+            <div class="ta-log" role="tabpanel" id="lp-json" aria-labelledby="lt-json" tabindex="0" hidden>{
+  "branch": "feat/login",
+  "commit": "9c41e2a",
+  "status": "live",
+  "url": "https://feat-login.preview.example"
+}</div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- try it -->
+    <section id="try" class="ta-flow ta-try" data-ta-tabs aria-labelledby="try-title">
+      <h2 id="try-title" class="ta-block ta-h2 ta-center ta-skip-3" data-ta-snap>Drop previews into review</h2>
+      <p class="ta-block ta-lede ta-center" data-ta-snap>Use the hosted review panel as it is, or copy its source into your codebase and change anything.</p>
+      <div class="ta-tabs-tz ta-skip-1" role="tablist" aria-label="Try Tidewater">
+        <button class="ta-tz ta-tz--blue" role="tab" type="button" id="tab-demo" data-value="demo" aria-controls="panel-demo" aria-selected="true"><svg class="ta-ico" aria-hidden="true"><use href="#i-pointer"/></svg>Live demo</button>
+        <button class="ta-tz ta-tz--coal" role="tab" type="button" id="tab-start" data-value="start" aria-controls="panel-start" aria-selected="false"><svg class="ta-ico" aria-hidden="true"><use href="#i-code"/></svg>Get started</button>
+      </div>
+      <div class="ta-block ta-slab" data-ta-snap>
+        <div role="tabpanel" id="panel-demo" aria-labelledby="tab-demo">
+          <div class="ta-console" data-ta-console="preview.example">
+            <div class="ta-console__head">
+              <div>
+                <p class="ta-console__crumb">Previews / <b>tidewater-site</b></p>
+                <p class="ta-console__sub">Pick a branch or type a command. Nothing here leaves the page.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="ta-btn" type="button" data-ta-run="open {branch}">Open preview</button>
+                <button class="ta-btn ta-btn--blue" type="button" data-ta-run="promote {branch}"><svg class="ta-ico" aria-hidden="true"><use href="#i-up"/></svg>Promote</button>
+              </div>
+            </div>
+            <div class="ta-console__body">
+              <div class="ta-console__list" role="group" aria-label="Branches">
+                <button class="ta-branch" type="button" data-branch="main" data-status="production" data-ms="38" aria-pressed="false"><span class="ta-branch__dot" aria-hidden="true"></span><span class="ta-branch__name">main</span></button>
+                <button class="ta-branch" type="button" data-branch="feat/login" data-status="live" data-ms="41" aria-pressed="true"><span class="ta-branch__dot" aria-hidden="true"></span><span class="ta-branch__name">feat/login</span></button>
+                <button class="ta-branch" type="button" data-branch="fix/pricing" data-status="building" data-ms="—" aria-pressed="false"><span class="ta-branch__dot" aria-hidden="true"></span><span class="ta-branch__name">fix/pricing</span></button>
+                <button class="ta-branch" type="button" data-branch="docs/refresh" data-status="live" data-ms="52" aria-pressed="false"><span class="ta-branch__dot" aria-hidden="true"></span><span class="ta-branch__name">docs/refresh</span></button>
+              </div>
+              <div class="ta-console__term">
+                <div class="ta-console__out" data-ta-console-out role="log" aria-live="polite" aria-label="Console output" tabindex="0"><div class="in">Type help to see commands, or pick a branch.</div></div>
+                <form class="ta-console__form">
+                  <span class="ta-ps" aria-hidden="true">$</span>
+                  <label class="ta-sr" for="console-input">Command</label>
+                  <input id="console-input" autocomplete="off" spellcheck="false" placeholder="status feat/login">
+                  <button class="ta-btn" type="submit">Run</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-start" aria-labelledby="tab-start" hidden>
+          <ol class="ta-steps">
+            <li class="ta-step">
+              <h3>Initialize the project</h3>
+              <p>Creates <code>tide.config.ts</code> and links this repo.</p>
+              <div class="ta-code"><pre><code id="code-init">tide init</code></pre><button class="ta-copy ta-copy--light" type="button" data-ta-copy-target="#code-init" data-ta-copy-label="command" aria-label="Copy command: tide init"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+            </li>
+            <li class="ta-step">
+              <h3>Describe your previews</h3>
+              <p>Which branches build, and where a promoted preview goes.</p>
+              <div class="ta-code"><pre><code id="code-config"><span class="k">export default</span> {
+  project: <span class="s">"tidewater-site"</span>,
+  branches: <span class="s">"*"</span>,            <span class="c">// every pushed branch</span>
+  domain: <span class="s">"preview.example"</span>,
+  promote: { from: <span class="s">"main"</span>, to: <span class="s">"production"</span> },
+};</code></pre><button class="ta-copy ta-copy--light" type="button" data-ta-copy-target="#code-config" data-ta-copy-label="config" aria-label="Copy config"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+            </li>
+            <li class="ta-step">
+              <h3>Push a branch</h3>
+              <p>The preview link appears on the pull request when the build is live.</p>
+              <div class="ta-code"><pre><code id="code-push">git push origin feat/login</code></pre><button class="ta-copy ta-copy--light" type="button" data-ta-copy-target="#code-push" data-ta-copy-label="command" aria-label="Copy command: git push origin feat/login"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- finale -->
+    <section id="finale" class="ta-flow ta-finale" aria-labelledby="finale-title">
+      <div class="ta-finale__stage ta-skip-3">
+        <div class="ta-tile ta-tile--a">
+          <span class="ta-tile__tag">tide.bars()</span>
+          <div class="ta-tile__tools"><button type="button" data-ta-dialog-open="dlg-bars" aria-label="Explore tide bars">Explore</button><button type="button" data-ta-dialog-open="dlg-bars" aria-label="Expand tide bars"><svg class="ta-ico" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
+          <div class="ta-tile__art" data-ta-illo="bars"></div>
+        </div>
+        <h2 id="finale-title" class="ta-outline" data-ta-snap>Low Tide</h2>
+        <div class="ta-finale__tiles">
+          <div class="ta-tile ta-tile--c">
+            <span class="ta-tile__tag">tide.buoy()</span>
+            <div class="ta-tile__tools"><button type="button" data-ta-dialog-open="dlg-buoy" aria-label="Explore buoy">Explore</button><button type="button" data-ta-dialog-open="dlg-buoy" aria-label="Expand buoy"><svg class="ta-ico" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
+            <div class="ta-tile__art" data-ta-illo="buoy"></div>
+          </div>
+          <div class="ta-tile ta-tile--b">
+            <span class="ta-tile__tag">tide.stack()</span>
+            <div class="ta-tile__tools"><button type="button" data-ta-dialog-open="dlg-stack" aria-label="Explore preview stack">Explore</button><button type="button" data-ta-dialog-open="dlg-stack" aria-label="Expand preview stack"><svg class="ta-ico" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
+            <div class="ta-tile__art" data-ta-illo="stack"></div>
+          </div>
+        </div>
+        <p class="ta-block ta-lede ta-center ta-finale__lede" data-ta-snap>Tidewater handles the plumbing, so checking a branch feels like opening a link. What you build on top is up to you.</p>
+        <div class="ta-block ta-term ta-finale__term" id="commands" data-ta-snap>
+          <div class="ta-term__row">
+            <span class="ta-term__label">CLI</span>
+            <code class="ta-term__cmd"><span class="ta-term__ps" aria-hidden="true">$</span><span id="cmd-init-2">tide init</span></code>
+            <button class="ta-copy" type="button" data-ta-copy-target="#cmd-init-2" data-ta-copy-label="command" aria-label="Copy command: tide init"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+          <div class="ta-term__row">
+            <span class="ta-term__label">Promote</span>
+            <code class="ta-term__cmd"><span class="ta-term__ps" aria-hidden="true">$</span><span id="cmd-promote">tide promote feat/login</span></code>
+            <button class="ta-copy" type="button" data-ta-copy-target="#cmd-promote" data-ta-copy-label="command" aria-label="Copy command: tide promote feat/login"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+        </div>
+        <button class="ta-block ta-cta ta-finale__cta" type="button" data-ta-copy-target="#ta-setup-prompt" data-ta-copy-label="setup prompt" aria-label="Set up with agent: copy setup prompt">
+          <span class="ta-roll" aria-hidden="true"><span><span>Set up with agent</span><span>Copy setup prompt</span><span>Prompt copied</span><span>Copy it by hand</span></span></span>
+          <span class="ta-cta__div" aria-hidden="true"></span>
+          <span class="ta-cta__glyphs" aria-hidden="true"><svg><use href="#g-ring"/></svg><svg><use href="#g-hex"/></svg><svg><use href="#g-tri"/></svg><svg><use href="#g-frame"/></svg></span>
+        </button>
+      </div>
+    </section>
+  </main>
+</div><!-- /.ta-shell -->
+
+<footer class="ta-footer">
+  <div class="ta-shell">
+    <div>
+      <a class="ta-brand" href="#top"><svg class="ta-mark" aria-hidden="true"><use href="#i-mark"/></svg>Tidewater</a>
+      <p>Preview environments for every branch. A fictional product, made for a design specimen.</p>
+    </div>
+    <div>
+      <h3>Product</h3>
+      <ul><li><a href="#features">Features</a></li><li><a href="#logs">Logs</a></li><li><a href="#try" data-ta-select-tab="tab-demo">Live demo</a></li></ul>
+    </div>
+    <div>
+      <h3>Start</h3>
+      <ul><li><a href="#try" data-ta-select-tab="tab-start">Get started</a></li><li><a href="#commands">CLI commands</a></li><li><a href="#top">Back to top</a></li></ul>
+    </div>
+    <p class="ta-footer__base">Tidewater · specimen build · no network requests</p>
+  </div>
+</footer>
+
+<!-- detail dialogs -->
+<dialog class="ta-dialog" id="dlg-bars" aria-labelledby="dlg-bars-title">
+  <div class="ta-dialog__head"><h2 id="dlg-bars-title">tide.bars()</h2><button class="ta-dialog__close" type="button" data-ta-dialog-close aria-label="Close"><svg class="ta-ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="ta-dialog__art" style="--tile: var(--ta-mint)" data-ta-illo="bars"></div>
+  <div class="ta-dialog__body">
+    <p>Build times per branch and region, drawn as a tide. Taller bars took longer to go live.</p>
+    <div class="ta-code"><pre><code id="dlg-bars-code">tide.bars({ branch: "feat/login", days: 7 })</code></pre><button class="ta-copy ta-copy--light" type="button" data-ta-copy-target="#dlg-bars-code" data-ta-copy-label="snippet" aria-label="Copy snippet"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+  </div>
+</dialog>
+<dialog class="ta-dialog" id="dlg-stack" aria-labelledby="dlg-stack-title">
+  <div class="ta-dialog__head"><h2 id="dlg-stack-title">tide.stack()</h2><button class="ta-dialog__close" type="button" data-ta-dialog-close aria-label="Close"><svg class="ta-ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="ta-dialog__art" style="--tile: var(--ta-fog)" data-ta-illo="stack"></div>
+  <div class="ta-dialog__body">
+    <p>Every live preview for a pull request, newest on top. Promote the top layer when review is done.</p>
+    <div class="ta-code"><pre><code id="dlg-stack-code">tide.stack({ pr: 214 })</code></pre><button class="ta-copy ta-copy--light" type="button" data-ta-copy-target="#dlg-stack-code" data-ta-copy-label="snippet" aria-label="Copy snippet"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+  </div>
+</dialog>
+<dialog class="ta-dialog" id="dlg-buoy" aria-labelledby="dlg-buoy-title">
+  <div class="ta-dialog__head"><h2 id="dlg-buoy-title">tide.buoy()</h2><button class="ta-dialog__close" type="button" data-ta-dialog-close aria-label="Close"><svg class="ta-ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="ta-dialog__art" style="--tile: var(--ta-sky)" data-ta-illo="buoy"></div>
+  <div class="ta-dialog__body">
+    <p>A health marker for one preview. It floats while checks pass and sinks when a route starts failing.</p>
+    <div class="ta-code"><pre><code id="dlg-buoy-code">tide.buoy({ url: "https://feat-login.preview.example" })</code></pre><button class="ta-copy ta-copy--light" type="button" data-ta-copy-target="#dlg-buoy-code" data-ta-copy-label="snippet" aria-label="Copy snippet"><svg class="ta-ico ta-ico-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ta-ico ta-ico-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+  </div>
+</dialog>
+
+<div class="ta-sr" data-ta-live role="status" aria-live="polite"></div>
+</div><!-- /.ta -->
+</body>
+</html>
