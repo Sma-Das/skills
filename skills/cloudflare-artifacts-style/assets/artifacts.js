@@ -347,7 +347,8 @@
         var proto = strip.querySelector(".ta-pcard");
         if (!proto) return;
         var card = proto.cloneNode(true);
-        var name = names[n++ % names.length];
+        var cycle = Math.floor(n / names.length);
+        var name = names[n++ % names.length] + (cycle ? "-" + (cycle + 1) : "");
         card.querySelector(".ta-pcard__name").textContent = name;
         var time = card.querySelector(".ta-pcard__time");
         if (time) time.textContent = "just now";
@@ -507,6 +508,33 @@
       var hist = [], hi = 0, added = [];
       var state = Object.create(null), info = Object.create(null);
       var current = "";
+      // Scroll memory. The panel can be hidden (another tab) while branches are
+      // routed in, and hidden boxes cannot scroll, so remember the intent and
+      // apply it when the output is shown again. stick: follow new lines (the
+      // reader was at the bottom, or just acted); pendingPick: the selection
+      // changed while hidden.
+      var stick = true, pendingPick = false, outTop = 0, listTop = 0, listLeft = 0;
+      function shown() { return out.clientHeight > 0; }
+      var wasHidden = !shown();
+      out.addEventListener("scroll", function () {
+        if (!shown()) return;
+        outTop = out.scrollTop;
+        stick = out.scrollHeight - out.scrollTop - out.clientHeight < 4;
+      }, { passive: true });
+      if (list) list.addEventListener("scroll", function () {
+        if (!list.clientWidth) return;
+        listTop = list.scrollTop; listLeft = list.scrollLeft;
+      }, { passive: true });
+      function follow() { if (stick && shown()) out.scrollTop = out.scrollHeight; }
+      if ("ResizeObserver" in window) new ResizeObserver(function () {
+        if (!shown()) { wasHidden = true; return; }
+        if (wasHidden) {
+          wasHidden = false;
+          if (stick) out.scrollTop = out.scrollHeight; else out.scrollTop = outTop;
+          if (list) { list.scrollTop = listTop; list.scrollLeft = listLeft; }
+          if (pendingPick) { pendingPick = false; revealPick(); }
+        } else follow();
+      }).observe(out);
       function url(b) { return "https://" + slugify(b) + "." + domain; }
       function print(text, cls) {
         var line = document.createElement("div");
@@ -514,7 +542,7 @@
         line.textContent = text;
         out.appendChild(line);
         while (out.childElementCount > MAX_LINES) out.removeChild(out.firstChild);
-        out.scrollTop = out.scrollHeight;
+        follow();
       }
       function setStatus(b, st) {
         var el = state[b];
@@ -535,12 +563,14 @@
       function pick(b) {
         Object.keys(state).forEach(function (k) { state[k].setAttribute("aria-pressed", String(k === b)); });
         current = b;
-        // Keep the selection visible without moving the page away from a feature.
-        if (list) {
-          var item = state[b].getBoundingClientRect(), frame = list.getBoundingClientRect();
-          list.scrollLeft += Math.min(0, item.left - frame.left) + Math.max(0, item.right - frame.right);
-          list.scrollTop += Math.min(0, item.top - frame.top) + Math.max(0, item.bottom - frame.bottom);
-        }
+        if (shown()) revealPick(); else pendingPick = true;
+      }
+      // Keep the selection visible without moving the page away from a feature.
+      function revealPick() {
+        if (!list || !current || !has(state, current)) return;
+        var item = state[current].getBoundingClientRect(), frame = list.getBoundingClientRect();
+        list.scrollLeft += Math.min(0, item.left - frame.left) + Math.max(0, item.right - frame.right);
+        list.scrollTop += Math.min(0, item.top - frame.top) + Math.max(0, item.bottom - frame.bottom);
       }
       function need(b) {
         b = b || current;
@@ -658,6 +688,7 @@
       function run(line) {
         line = String(line).trim();
         if (!line) return;
+        stick = true; // the reader asked for this output
         print("$ " + line, "in");
         var parts = line.split(/\s+/);
         if (parts[0] === "tide") parts.shift();
@@ -671,6 +702,7 @@
         pick(first.dataset.branch);
         var start = statusLine(current);
         print(start[0], start[1]);
+        run("logs " + current); // a starter build log fills the window
       }
       $$("[data-ta-run]", con).forEach(function (b) {
         b.addEventListener("click", function () { run(b.getAttribute("data-ta-run").replace("{branch}", current)); });
@@ -687,7 +719,7 @@
       });
       // other demos in this .ta root hand branches to the first console
       if (!root._taConsole) root._taConsole = {
-        preview: function (b, st) { print("$ tide preview " + b, "in"); return preview(b, st); }
+        preview: function (b, st) { stick = true; print("$ tide preview " + b, "in"); return preview(b, st); }
       };
     });
   }

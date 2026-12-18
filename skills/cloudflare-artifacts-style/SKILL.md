@@ -9,6 +9,12 @@ Use [Cloudflare Artifacts](https://artifacts.cloudflare.app/) as the visual refe
 
 Start from the [working specimen](assets/specimen.html) for a new page. It uses a fictional preview service. Keep [artifacts.css](assets/artifacts.css) and [artifacts.js](assets/artifacts.js) beside the HTML. In an existing app, port the relevant styles and interactions into its components and state model. Read [measurements](references/measurements.md) for the exact grid, type, responsive spans and motion timings.
 
+## Reuse the specimen
+
+- Keep the `.ta` wrapper, the inline SVG symbols used by your controls and a deferred script. Set the font and colour variables on `.ta`. The default controls have stronger contrast. Use `data-ta-palette="exact"` on that wrapper to compare the original orange and blues.
+- Put sections in `.ta-shell.ta-flow`. Set `--span` and `--rows` on each `.ta-block`. Centre an even span in an even column count and an odd span in an odd count. Use `data-ta-snap` for wrapping text and `.ta-skip-1` to leave an empty row.
+- Point `data-ta-copy-target` at the displayed command's ID, excluding the prompt glyph. For a longer setup prompt, target a single `<template>` from both buttons. Keep IDs unique when reusing tab panels, disclosures and dialogs.
+
 ## Fit the page to the product
 
 Identify the shortest useful first action and a real object that changes when someone takes it. Carry that object through the small examples and the large demo. For a preview service, create a branch preview, show a route change, then open the same preview in the console. For a data tool, load a sample, filter a row and reveal the resulting query.
@@ -32,7 +38,7 @@ For a product without a CLI, replace the command rows with real samples, share l
 
 ## Check the result
 
-- Compare the first screen at 1440, 1024 and 390px. Check the 1280 and 720px layout changes on both sides. At 320px and with enlarged text, keep controls reachable and long commands selectable without scrolling the page sideways.
+- Compare the first screen at 1440, 1024 and 390px against the specimen's [desktop hero](assets/specimen.png), [feature grid](assets/features.png) and [mobile hero](assets/mobile.png). Check the 1280 and 720px layout changes on both sides. At 320px and with enlarged text, keep controls reachable and long commands selectable without scrolling the page sideways.
 - Follow one example from first action to result. Check both copy outcomes, repeated actions, the mobile menu and the return from an expanded example. Check that top and bottom actions agree.
 - Use Tab, arrow keys and Escape. Keep focus visible, panel selection clear and closed panels out of the tab order. With reduced motion, preserve the final state and remove the trail and staged movement.
 - Replace every specimen command, placeholder link, setup prompt and product-specific illustration before shipping. Verify the final copy against the user's actual product.

@@ -314,7 +314,7 @@
                 <p class="ta-console__crumb">Previews / <b>tidewater-site</b></p>
                 <p class="ta-console__sub">Pick a branch or type a command. Nothing here leaves the page.</p>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="ta-console__actions">
                 <button class="ta-btn" type="button" data-ta-run="logs {branch}">Build log</button>
                 <button class="ta-btn" type="button" data-ta-run="open {branch}">Show URL</button>
                 <button class="ta-btn ta-btn--blue" type="button" data-ta-run="promote {branch}"><svg class="ta-ico" aria-hidden="true"><use href="#i-up"/></svg>Promote</button>
@@ -339,7 +339,7 @@
             </div>
           </div>
         </div>
-        <div role="tabpanel" id="panel-start" aria-labelledby="tab-start" hidden>
+        <div class="ta-steps-panel" role="tabpanel" id="panel-start" aria-labelledby="tab-start" tabindex="0" hidden>
           <ol class="ta-steps">
             <li class="ta-step">
               <h3>Initialize the project</h3>
