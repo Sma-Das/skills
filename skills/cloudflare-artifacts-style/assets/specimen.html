@@ -58,12 +58,11 @@
 <template id="ta-setup-prompt">Set up per-branch preview environments for this repository.
 
 1. Find the framework, package manager and build command, and how this project deploys today.
-2. Add config that builds every pushed branch and serves it at its own preview URL. Use the hosting provider this project already uses.
-3. Post the preview URL on each pull request, and remove a preview when its branch is deleted.
-4. Keep secrets out of the repo. Read them from the provider's environment settings.
-5. Show me the files you changed and how to test one preview end to end.
+2. Draft a local configuration for the existing hosting provider that gives each pull request its own preview URL and removes it when the request closes.
+3. Keep credentials out of the repository. List any settings the owner needs to configure.
+4. Show me the files you changed and how to test one preview. Ask before deploying, posting comments or changing remote settings.
 
-Note: "Tidewater" is a fictional product from a design specimen. Don't install a package by that name.</template>
+"Tidewater" is a fictional product from a design specimen. Don't install a package by that name.</template>
 
 <div class="ta-shell ta-flow">
   <!-- hatch cells and wiring, placed in cells from the shell centre -->
@@ -127,7 +126,7 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
     <section class="ta-flow ta-pad-4" aria-labelledby="hero-title">
       <p class="ta-eyebrow ta-skip-2">Preview SDK</p>
       <h1 id="hero-title" class="ta-block ta-h1 ta-center ta-skip-1" data-ta-snap>Ship every branch to a URL</h1>
-      <p class="ta-block ta-lede ta-center" data-ta-snap>Tidewater gives every branch, pull request and agent run its own live preview. Review real pages with one CLI and drop-in review panels.</p>
+      <p class="ta-block ta-lede ta-center" data-ta-snap>Tidewater gives every branch, pull request and agent run its own live preview. Share a link, check the build and review changes before you merge.</p>
       <div class="ta-block ta-term ta-skip-1" data-ta-snap>
         <div class="ta-term__row">
           <span class="ta-term__label">CLI</span>
@@ -154,7 +153,7 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
 
         <article class="ta-feature ta-feature--1" data-ta-snap>
           <h3 class="ta-feature__title">Open a preview</h3>
-          <p class="ta-feature__copy">Name a branch and a fresh preview is building before review starts.</p>
+          <p class="ta-feature__copy">Create a preview and find it in the demo console below.</p>
           <div class="ta-strip" data-ta-strip data-ta-names="try-dark-nav,fix-footer,feat-search,perf-images">
             <button class="ta-new" type="button" data-ta-new><span class="ta-new__plus" aria-hidden="true"><svg class="ta-ico"><use href="#i-plus"/></svg></span>New preview</button>
             <div class="ta-pcard ta-card">
@@ -182,7 +181,7 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
             <div class="ta-route__field">
               <svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg>
               <label class="ta-sr" for="route-branch">Branch name</label>
-              <input id="route-branch" name="branch" placeholder="feat/login" autocomplete="off" spellcheck="false">
+              <input id="route-branch" name="branch" maxlength="48" placeholder="feat/login" autocomplete="off" spellcheck="false">
               <button class="ta-btn" type="submit">Route</button>
             </div>
             <div class="ta-route__out" data-ta-route-out><span>No route yet. Try feat/login.</span></div>
@@ -197,21 +196,21 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
               <div class="ta-tree__bar"><button class="ta-pill" type="button" data-ta-cycle="main|feat/login|fix/pricing" aria-label="Switch branch"><svg class="ta-ico" aria-hidden="true"><use href="#i-branch"/></svg><span data-ta-cycle-label>main</span><svg class="ta-ico" aria-hidden="true"><use href="#i-updown"/></svg></button></div>
               <ul aria-label="Files">
                 <li><button class="ta-tree__row" type="button" aria-expanded="true" aria-controls="t-assets"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>assets</button>
-                  <ul id="t-assets" role="group">
+                  <ul id="t-assets">
                     <li><button class="ta-tree__row" type="button" aria-expanded="false" aria-controls="t-fonts"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>fonts</button>
-                      <ul id="t-fonts" role="group" hidden><li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--cfg" aria-hidden="true">F</span>grotesk.woff2</button></li></ul></li>
+                      <ul id="t-fonts" hidden><li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--cfg" aria-hidden="true">F</span>grotesk.woff2</button></li></ul></li>
                     <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--img" aria-hidden="true">IMG</span>cover.png</button></li>
                     <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--img" aria-hidden="true">SVG</span>buoy.svg</button></li>
                   </ul></li>
                 <li><button class="ta-tree__row" type="button" aria-expanded="false" aria-controls="t-dist"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>dist</button>
-                  <ul id="t-dist" role="group" hidden>
+                  <ul id="t-dist" hidden>
                     <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--md" aria-hidden="true">&lt;&gt;</span>index.html</button></li>
                     <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--cfg" aria-hidden="true">JS</span>app.js</button></li>
                   </ul></li>
                 <li><button class="ta-tree__row" type="button" aria-expanded="true" aria-controls="t-src"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>src</button>
-                  <ul id="t-src" role="group">
+                  <ul id="t-src">
                     <li><button class="ta-tree__row" type="button" aria-expanded="true" aria-controls="t-ui"><svg class="ta-tree__chev" aria-hidden="true"><use href="#i-right"/></svg><svg class="ta-folder" aria-hidden="true"><use href="#i-folder"/></svg>panels</button>
-                      <ul id="t-ui" role="group">
+                      <ul id="t-ui">
                         <li><button class="ta-tree__row" type="button" aria-current="true"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--tsx" aria-hidden="true"></span>Review.tsx</button></li>
                         <li><button class="ta-tree__row" type="button"><span class="ta-tree__spacer"></span><span class="ta-fileico ta-fileico--tsx" aria-hidden="true"></span>Tide.tsx</button></li>
                       </ul></li>
@@ -301,8 +300,8 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
 
     <!-- try it -->
     <section id="try" class="ta-flow ta-try" data-ta-tabs aria-labelledby="try-title">
-      <h2 id="try-title" class="ta-block ta-h2 ta-center ta-skip-3" data-ta-snap>Drop previews into review</h2>
-      <p class="ta-block ta-lede ta-center" data-ta-snap>Use the hosted review panel as it is, or copy its source into your codebase and change anything.</p>
+      <h2 id="try-title" class="ta-block ta-h2 ta-center ta-skip-2" data-ta-snap>Try a preview deployment</h2>
+      <p class="ta-block ta-lede ta-center" data-ta-snap>Pick a branch, inspect its build log and promote it to production. Switch to Get started to see the configuration.</p>
       <div class="ta-tabs-tz ta-skip-1" role="tablist" aria-label="Try Tidewater">
         <button class="ta-tz ta-tz--blue" role="tab" type="button" id="tab-demo" data-value="demo" aria-controls="panel-demo" aria-selected="true"><svg class="ta-ico" aria-hidden="true"><use href="#i-pointer"/></svg>Live demo</button>
         <button class="ta-tz ta-tz--coal" role="tab" type="button" id="tab-start" data-value="start" aria-controls="panel-start" aria-selected="false"><svg class="ta-ico" aria-hidden="true"><use href="#i-code"/></svg>Get started</button>
@@ -316,7 +315,8 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
                 <p class="ta-console__sub">Pick a branch or type a command. Nothing here leaves the page.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="ta-btn" type="button" data-ta-run="open {branch}">Open preview</button>
+                <button class="ta-btn" type="button" data-ta-run="logs {branch}">Build log</button>
+                <button class="ta-btn" type="button" data-ta-run="open {branch}">Show URL</button>
                 <button class="ta-btn ta-btn--blue" type="button" data-ta-run="promote {branch}"><svg class="ta-ico" aria-hidden="true"><use href="#i-up"/></svg>Promote</button>
               </div>
             </div>
@@ -368,7 +368,7 @@ Note: "Tidewater" is a fictional product from a design specimen. Don't install a
 
     <!-- finale -->
     <section id="finale" class="ta-flow ta-finale" aria-labelledby="finale-title">
-      <div class="ta-finale__stage ta-skip-3">
+      <div class="ta-finale__stage ta-skip-4">
         <div class="ta-tile ta-tile--a">
           <span class="ta-tile__tag">tide.bars()</span>
           <div class="ta-tile__tools"><button type="button" data-ta-dialog-open="dlg-bars" aria-label="Explore tide bars">Explore</button><button type="button" data-ta-dialog-open="dlg-bars" aria-label="Expand tide bars"><svg class="ta-ico" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
