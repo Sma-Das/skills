@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cloudflare Artifacts Style"
+  short_description: "Graph paper, copyable commands, and live product demos"
+  default_prompt: "Use $cloudflare-artifacts-style to give my product page the layout and interactions of Cloudflare Artifacts."

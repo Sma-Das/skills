@@ -38,6 +38,22 @@ npx skills add Sma-Das/skills --skill little-touches
 | --- | --- |
 | ![Little touches specimen, light](skills/little-touches/assets/specimen-light.png) | ![Little touches specimen, dark](skills/little-touches/assets/specimen-dark.png) |
 
+### Cloudflare Artifacts style
+
+[cloudflare-artifacts-style](skills/cloudflare-artifacts-style/SKILL.md) brings the layout and interactions of [Cloudflare Artifacts](https://artifacts.cloudflare.app/) to a product page. Copy a command from the hero, create a preview in the feature grid, then switch between a working demo and its setup code. The [design reference](skills/cloudflare-artifacts-style/references/measurements.md) covers the 32px grid, responsive layouts, type and animation timings.
+
+The [Tidewater specimen](skills/cloudflare-artifacts-style/assets/specimen.html) uses a fictional preview service and original illustrations. Open it directly with [artifacts.css](skills/cloudflare-artifacts-style/assets/artifacts.css) and [artifacts.js](skills/cloudflare-artifacts-style/assets/artifacts.js) beside it.
+
+```sh
+npx skills add Sma-Das/skills --skill cloudflare-artifacts-style
+```
+
+| Quickstart | Interactive features |
+| --- | --- |
+| ![Tidewater setup commands on graph paper](skills/cloudflare-artifacts-style/assets/specimen.png) | ![Interactive preview, route and change examples](skills/cloudflare-artifacts-style/assets/features.png) |
+
+[Mobile layout](skills/cloudflare-artifacts-style/assets/mobile.png)
+
 ### Xyne style
 
 [xyne-style](skills/xyne-style/SKILL.md) restyles a product or marketing UI in the design language of [xyne.ai](https://xyne.ai/): dashed column rules on a 2/4/6 column grid, one coral-red used for fills and marks, a wide-set highlight word in each heading, Geist Mono uppercase labels, flat tiles on a cool grey band, hairline hatch and stream-connector textures, and dash illustrations. It ships tokens and components ([xyne.css](skills/xyne-style/assets/xyne.css)), a derived dark theme, a specimen page, and these reactive elements:
