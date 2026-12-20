@@ -65,7 +65,7 @@ The patterns only earn their keep when something breaks, so test those cases:
 
 Rex makes trade-offs. Say so when you recommend copying it.
 
-- Programs do not survive a server restart. Rex restores the layout, working directory and size, then starts fresh shells. If processes must survive upgrades, you need fd passing or re-exec, which Rex does not do.
+- Programs do not survive a server restart. Rex restores the layout, working directory and size, and opens a new PTY with a new process for each pane. Whether it re-runs a pane's original command, rather than a shell, was not determined. If processes must survive upgrades, you need fd passing or re-exec, which Rex does not do.
 - Every client must run a full terminal parser. That is the price of sending raw bytes instead of diffs. It suits rich clients. It does not suit a thin web widget with no emulator.
 - Pane options are stored as plaintext JSON in SQLite. Only idle screen contents are encrypted. Decide for yourself what needs encryption at rest.
 - Forced resync, which drops clients when a program never leaves an escape sequence, is rare but visible. Log it.

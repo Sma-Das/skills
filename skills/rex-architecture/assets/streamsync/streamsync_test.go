@@ -2,9 +2,11 @@ package streamsync
 
 import (
 	"bytes"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -21,8 +23,19 @@ func TestTrackerFindsSafePoints(t *testing.T) {
 		{"OSC ended by BEL", "\x1b]0;title\x07", true},
 		{"DCS waiting for ST", "\x1bPq#0\x1b", false},
 		{"DCS ended by ST", "\x1bPq#0\x1b\\", true},
-		{"ESC inside a string that is not ST", "\x1b_abc\x1bx", false},
-		{"APC ended by ST", "\x1b_abc\x1bx\x1b\\", true},
+		{"ESC ends a string even without a backslash", "\x1b_abc\x1bx", true},
+		{"APC ended by ST", "\x1b_abc\x1b\\", true},
+		{"BEL does not end APC", "\x1b_abc\x07", false},
+		{"BEL does not end DCS", "\x1bPq#0\x07", false},
+		{"C0 after ESC keeps the sequence open", "\x1b\n", false},
+		{"DEL after ESC is ignored", "\x1b\x7f", false},
+		{"C0 inside CSI keeps it open", "\x1b[3\n", false},
+		{"CSI finishes after an embedded C0", "\x1b[3\n1m", true},
+		{"C1 CSI after ESC", "\x1b\x9b31", false},
+		{"C1 ST ends APC", "\x1b_x\x9c", true},
+		{"UTF-8 inside an OSC title", "\x1b]0;caf\xc3\xa9", false},
+		{"OSC with UTF-8 ended by BEL", "\x1b]0;caf\xc3\xa9\x07", true},
+		{"raw 0x9B in ground is not CSI", "\x9b31", true},
 		{"two-byte escape", "\x1b7", true},
 		{"escape with intermediate", "\x1b(", false},
 		{"charset designation", "\x1b(B", true},
@@ -64,7 +77,8 @@ func TestBacklogResumesFromExactOffset(t *testing.T) {
 }
 
 func frame(m *Mux, kind, payload string) string {
-	return fmt.Sprintf("\x1b_test1;%s;%s;%s\x1b\\", m.Nonce(), kind, payload)
+	enc := base64.RawURLEncoding.EncodeToString([]byte(payload))
+	return fmt.Sprintf("\x1b_test1;%s;%s;%s\x1b\\", m.Nonce(), kind, enc)
 }
 
 func TestMuxWritesFramesImmediatelyAtGround(t *testing.T) {
@@ -115,8 +129,33 @@ func TestMuxCoalescesFramesOfTheSameKind(t *testing.T) {
 	if out.String() != want {
 		t.Fatalf("got %q, want %q", out.String(), want)
 	}
-	if strings.Contains(out.String(), "80x24") {
+	if strings.Count(out.String(), "\x1b_test1;") != 2 {
 		t.Fatal("stale resize was written")
+	}
+}
+
+func TestMuxEncodesPayloadsSoTheyCannotEndTheFrame(t *testing.T) {
+	var out bytes.Buffer
+	m := NewMux(&out, "test1")
+	m.Queue("theme", []byte("a\x1b\\b\x07\x18c"))
+	var tr Tracker
+	body := strings.TrimPrefix(out.String(), "\x1b_")
+	tr.Feed([]byte("\x1b_"))
+	tr.Feed([]byte(body[:len(body)-2]))
+	if tr.InGround() {
+		t.Fatalf("payload ended the frame early: %q", out.String())
+	}
+	if want := frame(m, "theme", "a\x1b\\b\x07\x18c"); out.String() != want {
+		t.Fatalf("got %q, want %q", out.String(), want)
+	}
+}
+
+func TestMuxRejectsBadKinds(t *testing.T) {
+	m := NewMux(&bytes.Buffer{}, "test1")
+	for _, kind := range []string{"", "a;b", "Resize", "x\x1b", strings.Repeat("k", 33)} {
+		if err := m.Queue(kind, nil); !errors.Is(err, ErrBadKind) {
+			t.Errorf("Queue(%q) error = %v, want ErrBadKind", kind, err)
+		}
 	}
 }
 
@@ -129,9 +168,22 @@ func TestMuxResyncDropsFramesForAStuckProgram(t *testing.T) {
 	if m.Pending() {
 		t.Fatal("Resync kept pending frames")
 	}
-	m.Output([]byte("after"))
+	m.Output([]byte("after\x1b\\"))
 	if strings.Contains(out.String(), "test1;") {
 		t.Fatal("a dropped frame was written after Resync")
+	}
+}
+
+func TestMuxResyncStillWaitsForTheProducer(t *testing.T) {
+	var out bytes.Buffer
+	m := NewMux(&out, "test1")
+	m.Output([]byte("\xe2\x82")) // half a code point
+	m.Queue("resize", []byte("old"))
+	m.Resync()
+	m.Queue("resize", []byte("new"))
+	m.Output([]byte("\xac"))
+	if want := "\xe2\x82\xac" + frame(m, "resize", "new"); out.String() != want {
+		t.Fatalf("got %q, want %q", out.String(), want)
 	}
 }
 
@@ -170,10 +222,47 @@ func TestLogReportsGapsAndRebases(t *testing.T) {
 		t.Fatalf("Since(3) = %d events, %v", len(evs), err)
 	}
 	log.Rebase(1_000_000)
-	if seq := log.Publish("x", nil); seq != 1_000_001 {
+	if seq := log.Publish("x", nil); seq != 1_000_002 {
 		t.Fatalf("seq after Rebase = %d", seq)
 	}
 	if _, err := log.Since(5); !errors.Is(err, ErrGap) {
 		t.Fatalf("a pre-restart view must see a gap, got %v", err)
+	}
+}
+
+func TestLogRebaseCatchesTheLastPreRestartView(t *testing.T) {
+	log := NewLog(counter{}, 8, func(*counter, Event) {})
+	log.Rebase(42) // the previous run's highest sequence number was 42
+	if _, err := log.Since(42); !errors.Is(err, ErrGap) {
+		t.Fatalf("Since(42) right after Rebase = %v, want ErrGap", err)
+	}
+	log.Publish("x", nil)
+	if _, err := log.Since(42); !errors.Is(err, ErrGap) {
+		t.Fatalf("Since(42) after a publish = %v, want ErrGap", err)
+	}
+	if _, err := log.Since(99); !errors.Is(err, ErrGap) {
+		t.Fatalf("a view ahead of the server must see a gap, got %v", err)
+	}
+	_, mark := log.Snapshot(func(c counter) counter { return c })
+	if evs, err := log.Since(mark); err != nil || len(evs) != 0 {
+		t.Fatalf("Since(fresh watermark) = %d events, %v", len(evs), err)
+	}
+}
+
+func TestLogSinceReturnsOwnedPayloads(t *testing.T) {
+	log := NewLog(counter{}, 8, func(*counter, Event) {})
+	log.Publish("x", []byte("abc"))
+	var wg sync.WaitGroup
+	for i := 0; i < 4; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			evs, _ := log.Since(0)
+			evs[0].Data[0] = 'z'
+		}()
+	}
+	wg.Wait()
+	if evs, _ := log.Since(0); string(evs[0].Data) != "abc" {
+		t.Fatalf("history was changed through a returned slice: %q", evs[0].Data)
 	}
 }

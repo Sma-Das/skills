@@ -16,14 +16,26 @@ const (
 	Escape            // after ESC
 	EscapeInter       // ESC followed by intermediate bytes (0x20-0x2F)
 	CSI               // ESC [ ... until a final byte 0x40-0x7E
-	String            // OSC, DCS, APC, PM or SOS body, until ST (ESC \) or BEL
-	StringEsc         // ESC seen inside a string, waiting for '\'
+	OSC               // ESC ] ... until BEL or ST
+	DCS               // ESC P ... until ST
+	APC               // ESC _, ESC ^ or ESC X (APC, PM, SOS) ... until ST
 )
 
-// Tracker follows the parser state of a byte stream. It understands 7-bit escape
-// sequences and UTF-8. It does not interpret anything, it only knows where sequences
-// start and end. A real emulator (libghostty-vt, xterm.js, vte) can answer the same
-// question with its own parser; use that when you have one.
+// Tracker follows the parser state of a byte stream. It does not interpret anything,
+// it only knows where sequences start and end and where UTF-8 code points end.
+//
+// The transitions follow Ghostty's parser table (src/terminal/parse_table.zig), with
+// the DCS sub-states merged into one:
+//
+//   - CAN and SUB abort any sequence. ESC starts a new one from any state, which is
+//     also how ST (ESC \) ends a string.
+//   - C0 controls inside ESC and CSI sequences run without ending them.
+//   - BEL ends OSC only. DCS, APC, PM and SOS end only with ST, CAN or SUB.
+//   - Ground decodes UTF-8, so raw 0x80-0x9F bytes there are not C1 controls. Inside
+//     ESC, CSI and APC strings they are. Inside OSC and DCS they are payload.
+//
+// If your program already runs a terminal emulator, ask its parser whether it is in
+// ground state instead, so the two can never disagree.
 type Tracker struct {
 	state State
 	utf8  int // continuation bytes still expected for the current code point
@@ -44,14 +56,16 @@ func (t *Tracker) Feed(p []byte) {
 }
 
 func (t *Tracker) step(b byte) {
-	// CAN and SUB abort any sequence. ESC always starts a new one, except inside a
-	// string, where it may be the first half of ST.
-	switch {
-	case b == 0x18 || b == 0x1A:
+	switch b {
+	case 0x18, 0x1A: // CAN, SUB
 		t.state, t.utf8 = Ground, 0
 		return
-	case b == 0x1B && t.state != String:
+	case 0x1B: // ESC
 		t.state, t.utf8 = Escape, 0
+		return
+	}
+	if b >= 0x80 && b <= 0x9F && t.honorsC1() {
+		t.state = c1State(b)
 		return
 	}
 
@@ -71,14 +85,20 @@ func (t *Tracker) step(b byte) {
 		}
 	case Escape:
 		switch {
+		case b < 0x20 || b == 0x7F:
+			// C0 controls run and DEL is ignored. The sequence continues.
+		case b <= 0x2F:
+			t.state = EscapeInter
 		case b == '[':
 			t.state = CSI
-		case b == ']' || b == 'P' || b == '_' || b == '^' || b == 'X':
-			t.state = String // OSC, DCS, APC, PM, SOS
-		case b >= 0x20 && b <= 0x2F:
-			t.state = EscapeInter
-		default:
-			t.state = Ground // two-byte sequence such as ESC 7 or ESC c
+		case b == ']':
+			t.state = OSC
+		case b == 'P':
+			t.state = DCS
+		case b == '_' || b == '^' || b == 'X':
+			t.state = APC
+		case b <= 0x7E:
+			t.state = Ground // a complete escape such as ESC 7, ESC c or ST (ESC \)
 		}
 	case EscapeInter:
 		if b >= 0x30 && b <= 0x7E {
@@ -88,18 +108,34 @@ func (t *Tracker) step(b byte) {
 		if b >= 0x40 && b <= 0x7E {
 			t.state = Ground
 		}
-	case String:
-		switch b {
-		case 0x07: // BEL ends OSC, and most terminals accept it for the others
+	case OSC:
+		if b == 0x07 {
 			t.state = Ground
-		case 0x1B:
-			t.state = StringEsc
 		}
-	case StringEsc:
-		if b == '\\' {
-			t.state = Ground
-		} else {
-			t.state = String
-		}
+	case DCS, APC:
+		// Only ST, CAN, SUB or (for APC) a C1 control end these, handled above.
 	}
+}
+
+// honorsC1 reports whether raw 0x80-0x9F bytes act as C1 controls in this state.
+func (t *Tracker) honorsC1() bool {
+	switch t.state {
+	case Escape, EscapeInter, CSI, APC:
+		return true
+	}
+	return false
+}
+
+func c1State(b byte) State {
+	switch b {
+	case 0x90:
+		return DCS
+	case 0x9B:
+		return CSI
+	case 0x9D:
+		return OSC
+	case 0x98, 0x9E, 0x9F:
+		return APC
+	}
+	return Ground
 }

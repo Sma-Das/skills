@@ -44,11 +44,11 @@ Each entry says what Rex does, why it helps, how to build it, the test to write,
 
 **Why it helps.** Control and output stay in one ordered stream, so a client never applies a resize before the output that was produced at the old size. Splicing only at ground state means the extra bytes cannot corrupt a half-written escape sequence or a split UTF-8 character. The nonce stops a program from forging control frames by printing them.
 
-**Build it.** [mux.go](../assets/streamsync/mux.go) with [vtstate.go](../assets/streamsync/vtstate.go). `Queue` writes at once at a safe point, otherwise at the next one. `Pending` plus a deadline tells you when to call `Resync`. Hand the nonce to clients during attach, never in the stream.
+**Build it.** [mux.go](../assets/streamsync/mux.go) with [vtstate.go](../assets/streamsync/vtstate.go). `Queue` writes at once at a safe point, otherwise at the next one. `Pending` plus a deadline tells you when to call `Resync`, which drops the queued frames but keeps tracking the producer, because the program is still mid-sequence. Payloads are base64url-encoded and frame kinds are restricted to `[a-z0-9._-]`, so no payload can end a frame early. Hand the nonce to clients during attach, never in the stream.
 
-**Test.** Queue during a CSI, an OSC, a DCS and half a code point. Each frame must land after the sequence ends. Two resizes queued together must produce one frame with the newer size.
+**Test.** Queue during a CSI, an OSC, a DCS and half a code point. Each frame must land after the sequence ends. Two resizes queued together must produce one frame with the newer size. A payload containing `ESC \` must not end its frame.
 
-**Trap.** Splitting a chunk at a byte boundary that looks safe but is inside a UTF-8 sequence. The tracker counts continuation bytes for this reason.
+**Trap.** Writing your own parser rules from memory. Real emulators keep a sequence open across embedded C0 controls, end OSC on BEL but DCS and APC only on ST, and let ESC inside a string start a new sequence. Follow your emulator's transition table, or better, ask the emulator itself. Also watch for chunk boundaries inside a UTF-8 code point. The tracker counts continuation bytes for this reason.
 
 ## 5. Gapless event numbers and snapshot watermarks
 
@@ -56,11 +56,11 @@ Each entry says what Rex does, why it helps, how to build it, the test to write,
 
 **Why it helps.** Clients never double-apply or miss an event, and they can tell the difference between "nothing happened" and "I missed something".
 
-**Build it.** [events.go](../assets/streamsync/events.go): `Publish` updates state and assigns the number under one lock, `Snapshot` returns state plus its watermark, `Since` returns later events or `ErrGap`, and `Rebase` lifts the counter after a restore.
+**Build it.** [events.go](../assets/streamsync/events.go): `Publish` updates state and assigns the number under one lock, `Snapshot` returns state plus its watermark, `Since` returns later events or `ErrGap`, and `Rebase` marks a restart by skipping one number past the previous run's highest and clearing history, so even a client holding the very last pre-restart number gets `ErrGap`. Returned events own their payloads.
 
 **Test.** Snapshot while another goroutine publishes, merge, and compare with the final state.
 
-**Trap.** Assigning the sequence number outside the lock that changes the state. A snapshot can then include a change without its number, and the client applies it twice.
+**Trap.** Assigning the sequence number outside the lock that changes the state. A snapshot can then include a change without its number, and the client applies it twice. A second trap is restarting the counter exactly where it stopped: a client holding the last number then sees the new run's first event as the next one and applies it to stale state.
 
 ## 6. A self-describing API with revisions
 
@@ -112,7 +112,7 @@ Each entry says what Rex does, why it helps, how to build it, the test to write,
 
 ## 10. Checkpoints that survive crashes
 
-**Rex does.** SQLite tables for sessions and blocks (with the layout as JSON), a `meta` table with a `clean_shutdown` flag and a run counter, and per-block generation directories that are written, synced, then committed (`snapshot.(*Generation)`). On restart it restores layout, working directory and size, and starts fresh shells (`terminal.Creator.Restore` calls `Creator.Create`). It reuses the working directory only on the same host.
+**Rex does.** SQLite tables for sessions and blocks (with the layout as JSON), a `meta` table with a `clean_shutdown` flag and a run counter, and per-block generation directories that are written, synced, then committed (`snapshot.(*Generation)`). On restart it restores layout, working directory and size, and opens a new PTY with a new process for each pane (`terminal.Creator.Restore` calls `Creator.Create`). Whether a pane's original command is re-run, rather than a shell, was not determined. It reuses the working directory only on the same host.
 
 **Why it helps.** After a crash or reboot, users get their workspace back in seconds, and the app knows whether the last shutdown was clean.
 

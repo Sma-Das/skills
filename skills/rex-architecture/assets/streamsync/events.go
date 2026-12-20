@@ -62,24 +62,31 @@ func (l *Log[S]) Snapshot(clone func(S) S) (S, uint64) {
 func (l *Log[S]) Since(after uint64) ([]Event, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if after >= l.seq {
+	switch {
+	case after == l.seq:
 		return nil, nil
+	case after > l.seq:
+		return nil, ErrGap // a view from a previous run, or from another server
 	}
 	if len(l.events) == 0 || l.events[0].Seq > after+1 {
 		return nil, ErrGap
 	}
 	i := int(after + 1 - l.events[0].Seq)
-	return append([]Event(nil), l.events[i:]...), nil
+	out := make([]Event, len(l.events)-i)
+	for j, ev := range l.events[i:] {
+		ev.Data = append([]byte(nil), ev.Data...) // callers may keep or change it
+		out[j] = ev
+	}
+	return out, nil
 }
 
-// Rebase raises the counter so every sequence number issued from now on is greater
-// than floor. Call it after restoring state from disk so that a client holding a
-// view from before the restart always sees itself as out of date.
+// Rebase marks a restart. Pass the highest sequence number issued before it, which you
+// must persist. Rebase skips one number past it and clears history, so a client
+// holding any view from before the restart, including the very last one, gets ErrGap
+// and takes a new snapshot. Call it before serving clients.
 func (l *Log[S]) Rebase(floor uint64) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.seq < floor {
-		l.seq = floor
-		l.events = nil
-	}
+	l.seq = max(l.seq, floor) + 1
+	l.events = nil
 }

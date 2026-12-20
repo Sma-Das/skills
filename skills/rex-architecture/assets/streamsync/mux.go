@@ -3,10 +3,16 @@ package streamsync
 import (
 	"bytes"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"io"
 	"sync"
 )
+
+// ErrBadKind means a frame kind is empty, too long, or uses characters other than
+// lower-case letters, digits, '.', '_' and '-'.
+var ErrBadKind = errors.New("streamsync: frame kind must match [a-z0-9._-]{1,32}")
 
 // Mux writes program output to a sink and splices control frames (resize, theme,
 // exit) into the same stream, so clients see them in exact order with the output.
@@ -16,7 +22,11 @@ import (
 //
 // Each frame is an APC string tagged with a per-process nonce:
 //
-//	ESC _ <tag>;<nonce>;<payload> ESC \
+//	ESC _ <tag>;<nonce>;<kind>;<base64url payload> ESC \
+//
+// The payload is base64url-encoded, so it can never contain ESC or a control byte
+// that would end or corrupt the frame. Tag and kind are restricted to
+// [a-z0-9._-]{1,32}, so the ';' delimiters stay unambiguous.
 //
 // Clients trust a frame only if the nonce matches the one they received out of band
 // (in the attach handshake), so a program cannot forge one by printing it.
@@ -30,8 +40,12 @@ type Mux struct {
 	pending map[string][]byte // kind -> latest payload
 }
 
-// NewMux writes to sink. tag names your protocol, for example "myapp1".
+// NewMux writes to sink. tag names your protocol, for example "myapp1". It panics if
+// tag does not match [a-z0-9._-]{1,32}.
 func NewMux(sink io.Writer, tag string) *Mux {
+	if !validName(tag) {
+		panic("streamsync: invalid mux tag " + tag)
+	}
 	var n [16]byte
 	if _, err := rand.Read(n[:]); err != nil {
 		panic(err)
@@ -81,6 +95,9 @@ func (m *Mux) Output(p []byte) error {
 // point, otherwise at the next one. A newer frame of the same kind replaces an older
 // one that has not been written yet.
 func (m *Mux) Queue(kind string, payload []byte) error {
+	if !validName(kind) {
+		return ErrBadKind
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, ok := m.pending[kind]; !ok {
@@ -101,14 +118,16 @@ func (m *Mux) Pending() bool {
 	return len(m.order) > 0
 }
 
-// Resync gives up on the safe point. It drops queued frames and resets the tracker.
-// The caller must then disconnect clients or send each a fresh snapshot that already
-// reflects the dropped changes, because they never saw those frames.
+// Resync gives up waiting for a safe point and drops the queued frames. The caller
+// must then disconnect clients or send each a fresh snapshot that already reflects
+// the dropped changes, because they never saw those frames.
+//
+// The tracker is not reset. The program is still in the middle of whatever it was
+// writing, so frames queued after Resync still wait for a real safe point.
 func (m *Mux) Resync() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.order, m.pending = nil, map[string][]byte{}
-	m.tracker = Tracker{}
 }
 
 func (m *Mux) flushLocked() error {
@@ -121,11 +140,24 @@ func (m *Mux) flushLocked() error {
 		buf.WriteByte(';')
 		buf.WriteString(kind)
 		buf.WriteByte(';')
-		buf.Write(m.pending[kind])
+		buf.WriteString(base64.RawURLEncoding.EncodeToString(m.pending[kind]))
 		buf.WriteString("\x1b\\")
 	}
 	m.order, m.pending = nil, map[string][]byte{}
 	// The client parses the frame and returns to Ground, so the tracker is unchanged.
 	_, err := m.sink.Write(buf.Bytes())
 	return err
+}
+
+func validName(s string) bool {
+	if len(s) == 0 || len(s) > 32 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '_' || c == '-') {
+			return false
+		}
+	}
+	return true
 }
