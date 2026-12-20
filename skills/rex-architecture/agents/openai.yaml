@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rex Architecture"
+  short_description: "Server-owned state, resumable streams, safe in-band control, agent-ready CLIs"
+  default_prompt: "Use $rex-architecture to map this project's long-lived state, pick the Rex patterns that fix its disconnect, restart, and agent-usability problems, and implement them with tests that break things on purpose."
