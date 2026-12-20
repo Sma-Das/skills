@@ -1,306 +1,191 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Northline launch film demo</title>
-  <style>
-    :root {
-      --paper: #f4f1ea;
-      --ink: #161616;
-      --muted: #5c584f;
-      --blue: #1f4dff;
-      --hud: #111214;
-      --line: #2a2d33;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #0c0d10;
-      color: #eceae4;
-      font: 15px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
-    }
-    main { max-width: 920px; margin: 0 auto; padding: 24px 16px 40px; }
-    h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
-    p.lead { color: #b7b3a8; margin: 0 0 18px; }
-    .stage {
-      background: var(--hud);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    canvas { display: block; width: 100%; height: auto; background: #000; }
-    .bar {
-      display: flex; gap: 10px; align-items: center;
-      padding: 10px 12px; border-top: 1px solid var(--line);
-    }
-    button {
-      background: #1c1f26; color: #eceae4; border: 1px solid #3a3f4a;
-      border-radius: 8px; padding: 6px 10px; cursor: pointer;
-    }
-    input[type="range"] { flex: 1; }
-    .time { font-variant-numeric: tabular-nums; color: #b7b3a8; min-width: 7.5em; }
-    .rule { padding: 10px 12px 14px; color: #d7d2c6; min-height: 3.2em; }
-    .rule strong { color: #fff; }
-    ol { color: #b7b3a8; padding-left: 1.2em; }
-    a { color: #9db4ff; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern launch film</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0c0f; --panel: #15171c; --line: #262932; --text: #e9e9ec; --dim: #9a9da6; --accent: #ffe45c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: start; }
+  main.wide { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  canvas { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #3a3e49; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=range] { flex: 1 1 200px; accent-color: var(--accent); }
+  output { font: 13px ui-monospace, Menlo, monospace; color: var(--dim); min-width: 11ch; text-align: right; font-variant-numeric: tabular-nums; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 20px 0 8px; font-weight: 600; }
+  p { margin: 0 0 8px; color: var(--dim); }
+  ol { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  li.warn::marker { color: #ff8a65; }
+  .shot { cursor: pointer; }
+  .shot[aria-current] { color: var(--accent); }
+  kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  body.capture main { display: block; max-width: none; padding: 0; }
+  body.capture aside, body.capture .controls { display: none; }
+  body.capture canvas { border-radius: 0; }
+</style>
 </head>
 <body>
-  <main>
-    <h1>Northline</h1>
-    <p class="lead">A 24-second fictional launch that uses the join rules from the skill. Space pauses. Arrow keys step. This page does not copy GetHookd’s film, logo, or claims.</p>
-    <div class="stage">
-      <canvas id="film" width="960" height="540" aria-label="Northline launch film"></canvas>
-      <div class="bar">
-        <button type="button" id="play">Play</button>
-        <input id="scrub" type="range" min="0" max="24" step="0.01" value="0" aria-label="Timeline">
-        <span class="time" id="clock">0.00 / 24.00</span>
-      </div>
-      <div class="rule" id="rule">Press play. The first join is a match cut on the circle.</div>
+<main id="main">
+  <section>
+    <canvas id="film" aria-label="Tern launch film with an editing breakdown"></canvas>
+    <div class="controls">
+      <button id="play" type="button">Play</button>
+      <input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Film time">
+      <output id="clock">0.00 / 0.00</output>
+      <button id="hud" type="button" aria-pressed="true">Breakdown</button>
+      <button id="record" type="button">Record WebM</button>
+      <button id="wav" type="button">Save WAV</button>
     </div>
-    <ol>
-      <li>0–3s match the circle across the cut</li>
-      <li>3–6s pull back, then push in on the key words</li>
-      <li>6–9s J-cut: the line starts before the product appears</li>
-      <li>9–13s show the click, then the result</li>
-      <li>13–16s lock the line and swap one word</li>
-      <li>16–18s drop the sound, then reveal</li>
-      <li>18–21s bring the opening circle back wider</li>
-      <li>21–24s hold the end card</li>
-    </ol>
-    <p class="lead">Source thread: <a href="https://x.com/beegnyc/status/2134363157141582132">@beegnyc, 19 Dec 2026</a>.</p>
-  </main>
-  <script>
-    const DURATION = 24;
-    const canvas = document.getElementById("film");
-    const ctx = canvas.getContext("2d");
-    const playBtn = document.getElementById("play");
-    const scrub = document.getElementById("scrub");
-    const clock = document.getElementById("clock");
-    const ruleEl = document.getElementById("rule");
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  </section>
+  <aside>
+    <h1>Tern</h1>
+    <p>A fictional launch film written as a list of shots in <code>board.js</code>. The panel under the picture names the rule each cut uses. <kbd>Space</kbd> plays, <kbd>←</kbd> <kbd>→</kbd> step a frame, <kbd>Shift</kbd> with an arrow jumps a cut.</p>
+    <h2>Shots</h2>
+    <ol id="shots"></ol>
+    <h2>Taste checks</h2>
+    <ol id="lint"></ol>
+  </aside>
+</main>
+<script src="film.js"></script>
+<script src="board.js"></script>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const capture = params.has('capture');
+  if (capture) document.body.classList.add('capture');
+  const canvas = document.getElementById('film');
+  const $ = id => document.getElementById(id);
+  let hud = params.get('hud') !== '0';
+  let player, t = 0, playing = false, last = 0, audio = null, sound = null;
 
-    let playing = false;
-    let t = 0;
-    let last = 0;
-    let audioCtx = null;
-    let lastCue = -1;
-
-    const beats = [
-      { t: 0.0, rule: "Match the circle across the cut." },
-      { t: 3.0, rule: "Pull the camera back for scale, then push in on the key words." },
-      { t: 6.0, rule: "J-cut: start the line before the product appears." },
-      { t: 9.0, rule: "Show the click, then the result." },
-      { t: 13.0, rule: "Lock the line and swap one word." },
-      { t: 16.0, rule: "Drop the sound before the reveal." },
-      { t: 18.0, rule: "Bring the opening circle back wider." },
-      { t: 21.0, rule: "Hold the end card long enough to read." }
-    ];
-
-    function cueFor(time) {
-      let current = beats[0];
-      for (const beat of beats) if (time >= beat.t) current = beat;
-      return current;
-    }
-
-    function circle(x, y, r, fill) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-
-    function paper() {
-      ctx.fillStyle = "#f4f1ea";
-      ctx.fillRect(0, 0, 960, 540);
-    }
-
-    function label(text, x, y, size, color, italic) {
-      ctx.fillStyle = color;
-      ctx.font = (italic ? "italic " : "") + size + "px Palatino, serif";
-      ctx.textAlign = "center";
-      ctx.fillText(text, x, y);
-    }
-
-    function draw(time) {
-      const p = Math.min(time, DURATION);
-      paper();
-
-      if (p < 1.4) {
-        circle(480, 250, 118, "#1f4dff");
-        ctx.fillStyle = "#f4f1ea";
-        ctx.fillRect(250, 228, 460, 54);
-        label("Stop guessing", 480, 264, 36, "#161616");
-      } else if (p < 3.0) {
-        const k = (p - 1.4) / 1.6;
-        circle(480, 250, 118 - 20 * k, "#1f4dff");
-        ctx.strokeStyle = "#1f4dff";
-        ctx.lineWidth = 2;
-        for (let i = -3; i <= 3; i++) {
-          ctx.beginPath();
-          ctx.ellipse(480, 250, Math.abs(40 + i * 18), 118 - 20 * k, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        label("which ads are winning", 480, 430, 28, "#161616", true);
-      } else if (p < 4.6) {
-        const k = (p - 3.0) / 1.6;
-        ctx.fillStyle = "#d9d3c5";
-        for (let i = 0; i < 48; i++) {
-          const x = 80 + (i % 12) * 68;
-          const y = 70 + Math.floor(i / 12) * 90;
-          ctx.fillRect(x, y, 52, 70);
-        }
-        circle(480, 250, 70 + 40 * k, "#1f4dff");
-        label("The market is crowded.", 480, 500, 30, "#161616");
-      } else if (p < 6.0) {
-        label("See what is", 480, 230, 34, "#161616");
-        label("winning now.", 480, 280, 42, "#1f4dff", true);
-      } else if (p < 9.0) {
-        label("Find the angle that already works.", 480, 120, 26, "#5c584f");
-        ctx.fillStyle = "#161616";
-        roundRect(250, 180, 460, 220, 16);
-        ctx.fill();
-        label("Northline", 480, 270, 28, "#f4f1ea");
-        label(p < 7.4 ? "Search live ads" : "12 winning hooks", 480, 320, 22, "#9db4ff");
-      } else if (p < 13.0) {
-        ctx.fillStyle = "#161616";
-        roundRect(180, 90, 600, 360, 18);
-        ctx.fill();
-        ctx.fillStyle = "#2a2d33";
-        roundRect(210, 130, 540, 48, 10);
-        ctx.fill();
-        label("What is winning in fitness?", 480, 162, 20, "#eceae4");
-        const clicked = p >= 10.4;
-        ctx.fillStyle = clicked ? "#1f4dff" : "#3a3f4a";
-        roundRect(390, 230, 180, 48, 24);
-        ctx.fill();
-        label(clicked ? "Searching" : "Search", 480, 262, 20, "#fff");
-        if (p >= 11.2) {
-          label("3 hooks. 1 offer. Ready to film.", 480, 340, 22, "#f4f1ea");
-        }
-        if (p >= 10.2 && p < 10.6) {
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(500, 250);
-          ctx.lineTo(518, 292);
-          ctx.lineTo(508, 292);
-          ctx.lineTo(500, 250);
-          ctx.stroke();
-        }
-      } else if (p < 16.0) {
-        label("Send me what is winning", 480, 230, 32, "#161616");
-        label(p < 14.5 ? "in fitness." : "in skincare.", 480, 286, 40, "#1f4dff", true);
-      } else if (p < 18.0) {
-        ctx.fillStyle = "#161616";
-        ctx.fillRect(0, 0, 960, 540);
-        label(p < 16.8 ? "" : "Northline", 480, 280, 48, "#f4f1ea");
-      } else if (p < 21.0) {
-        circle(220, 270, 92, "#1f4dff");
-        circle(740, 270, 92, "#1f4dff");
-        label("Try Northline free.", 480, 280, 36, "#161616");
-      } else {
-        circle(480, 200, 54, "#1f4dff");
-        label("Northline", 480, 300, 40, "#161616");
-        label("Find what is winning now.", 480, 350, 26, "#1f4dff", true);
-      }
-    }
-
-    function roundRect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function beep(freq, dur, gain) {
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.frequency.value = freq;
-      g.gain.value = gain;
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-      osc.start();
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.stop(audioCtx.currentTime + dur);
-    }
-
-    function soundAt(time) {
-      if (time >= 16.0 && time < 16.8) return;
-      const marks = [1.4, 3.0, 6.0, 10.4, 13.0, 16.8, 18.0, 21.0];
-      for (const mark of marks) {
-        if (lastCue < mark && time >= mark) {
-          if (mark === 6.0) beep(520, 0.18, 0.04);
-          else if (mark === 10.4) beep(880, 0.08, 0.05);
-          else if (mark === 16.8) beep(220, 0.28, 0.06);
-          else beep(340, 0.1, 0.03);
-        }
-      }
-      lastCue = time;
-    }
-
-    function render() {
-      draw(t);
-      const cue = cueFor(t);
-      ruleEl.innerHTML = "<strong>" + cue.rule + "</strong>";
-      scrub.value = String(t);
-      clock.textContent = t.toFixed(2) + " / 24.00";
-      playBtn.textContent = playing ? "Pause" : "Play";
-    }
-
-    function tick(now) {
-      if (!playing) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      t = Math.min(DURATION, t + dt);
-      if (!reduce) soundAt(t);
-      if (t >= DURATION) playing = false;
-      render();
-      if (playing) requestAnimationFrame(tick);
-    }
-
-    function setPlaying(next) {
-      playing = next;
-      if (playing) {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (t >= DURATION) t = 0;
-        lastCue = t;
-        last = performance.now();
-        requestAnimationFrame(tick);
-      }
-      render();
-    }
-
-    playBtn.addEventListener("click", () => setPlaying(!playing));
-    scrub.addEventListener("input", () => {
-      t = Number(scrub.value);
-      lastCue = t;
-      playing = false;
-      render();
-    });
-    window.addEventListener("keydown", (event) => {
-      if (event.code === "Space") {
-        event.preventDefault();
-        setPlaying(!playing);
-      } else if (event.code === "ArrowRight") {
-        t = Math.min(DURATION, t + 0.25);
-        lastCue = t;
-        render();
-      } else if (event.code === "ArrowLeft") {
-        t = Math.max(0, t - 0.25);
-        lastCue = t;
-        render();
-      }
-    });
-
-    if (reduce) t = 21.2;
+  function build() {
+    player = Film.create(canvas, BOARD, { hud });
+    $('main').classList.toggle('wide', !hud);
+    $('scrub').max = String(player.duration);
+    $('hud').setAttribute('aria-pressed', String(hud));
+    window.player = player;
     render();
-  </script>
+  }
+
+  function render() {
+    player.renderAt(t);
+    $('scrub').value = String(t);
+    $('clock').textContent = `${t.toFixed(2)} / ${player.duration.toFixed(2)}`;
+    $('play').textContent = playing ? 'Pause' : 'Play';
+    const current = Film.shotAt(player.film, t).i;
+    document.querySelectorAll('.shot').forEach((li, i) => li.toggleAttribute('aria-current', i === current));
+  }
+
+  function startSound(dest) {
+    if (!audio) audio = new AudioContext();
+    audio.resume();
+    sound = Film.scheduleAudio(audio, player.film, t, dest || audio.destination);
+  }
+  function stopSound() { if (sound) sound.stop(); sound = null; }
+
+  function setPlaying(next, dest) {
+    if (next === playing) return;
+    playing = next;
+    stopSound();
+    if (playing) {
+      if (t >= player.duration) t = 0;
+      startSound(dest);
+      last = performance.now();
+      requestAnimationFrame(tick);
+    }
+    render();
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    t = Math.min(player.duration, t + (now - last) / 1000);
+    last = now;
+    if (t >= player.duration) { playing = false; stopSound(); if (recorder) recorder.stop(); }
+    render();
+    if (playing) requestAnimationFrame(tick);
+  }
+
+  function seek(v) { setPlaying(false); t = Math.max(0, Math.min(player.duration, v)); render(); }
+
+  // Real-time recording: the canvas stream plus the same mix the speakers hear.
+  let recorder = null;
+  $('record').addEventListener('click', () => {
+    if (recorder) return;
+    setPlaying(false);
+    t = 0;
+    if (!audio) audio = new AudioContext();
+    const dest = audio.createMediaStreamDestination();
+    const stream = new MediaStream([...canvas.captureStream(Film.FPS).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const chunks = [];
+    recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm' });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      download(new Blob(chunks, { type: 'video/webm' }), 'tern.webm');
+      recorder = null;
+      $('record').textContent = 'Record WebM';
+    };
+    recorder.start();
+    $('record').textContent = 'Recording…';
+    setPlaying(true, dest);
+  });
+
+  $('wav').addEventListener('click', async () => {
+    $('wav').textContent = 'Rendering…';
+    download(Film.toWav(await Film.renderAudio(player.film)), 'tern.wav');
+    $('wav').textContent = 'Save WAV';
+  });
+
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  $('scrub').addEventListener('input', e => seek(Number(e.target.value)));
+  $('hud').addEventListener('click', () => { hud = !hud; build(); });
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.code !== 'Space') return;
+    const cuts = player.film.shots.map(s => s.t0);
+    if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+    else if (e.code === 'ArrowRight' && e.shiftKey) { e.preventDefault(); seek(cuts.find(c => c > t + 1e-3) ?? player.duration); }
+    else if (e.code === 'ArrowLeft' && e.shiftKey) { e.preventDefault(); seek([...cuts].reverse().find(c => c < t - 1e-3) ?? 0); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); seek(t + 1 / Film.FPS); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); seek(t - 1 / Film.FPS); }
+  });
+
+  build();
+  for (const s of player.film.shots) {
+    const li = document.createElement('li');
+    li.className = 'shot';
+    li.tabIndex = 0;
+    const move = Film.MOVES[s.rule];
+    li.textContent = `${s.t0.toFixed(1)} s · ${s.say || move.rule}`;
+    li.addEventListener('click', () => seek(s.t0 + 0.001));
+    li.addEventListener('keydown', e => { if (e.key === 'Enter') seek(s.t0 + 0.001); });
+    $('shots').append(li);
+  }
+  const notes = player.lint();
+  if (!notes.length) $('lint').innerHTML = '<li>No problems found.</li>';
+  for (const n of notes) {
+    const li = document.createElement('li');
+    li.className = n.level;
+    li.textContent = `${n.shot == null ? 'Film' : `Shot ${n.shot + 1}`} · ${Film.MOVES[n.rule].name}: ${n.message}`;
+    $('lint').append(li);
+  }
+  if (!capture && matchMedia('(prefers-reduced-motion: reduce)').matches) seek(player.film.shots.at(-1).t0 + 1);
+  window.ready = true;
+})();
+</script>
 </body>
 </html>
