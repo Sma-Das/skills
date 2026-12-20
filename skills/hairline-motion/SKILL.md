@@ -1,6 +1,6 @@
 ---
 name: hairline-motion
-description: "Design and implement restrained, interruptible motion for working interfaces, with immediate reading interactions and complete reduced-motion behavior."
+description: "Design and implement restrained, interruptible motion for working interfaces, with immediate reading interactions and complete reduced-motion behavior. Use when adding or fixing transitions in a dashboard, tool, or app: drawers, popovers, list changes, expanding rows, loading states, animations that feel slow or janky, or missing prefers-reduced-motion support. Not for launch films or brand showpieces (use glyph-stream-motion or stitch-loop-motion) or small moments of delight (use little-touches)."
 ---
 
 # Hairline Motion

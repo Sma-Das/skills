@@ -11,7 +11,10 @@ for (const name of skills) {
   const frontmatter = text.match(/^---\n([\s\S]*?)\n---\n/);
   assert.ok(frontmatter, `${name}: missing frontmatter`);
   assert.match(frontmatter[1], new RegExp(`^name: ${name}$`, "m"));
-  assert.match(frontmatter[1], /^description: "[^"\n]+"$/m);
+  const description = frontmatter[1].match(/^description: "([^"\n]+)"$/m);
+  assert.ok(description, `${name}: description must be one double-quoted line`);
+  assert.ok(description[1].length <= 1024, `${name}: description is over 1024 characters`);
+  assert.match(description[1], /\bUse when\b/, `${name}: description must say when to use the skill ("Use when ...")`);
   assert.ok(statSync(resolve(folder, "agents/openai.yaml")).isFile());
 }
 const motion = name => readFileSync(resolve(root, "skills", name, "assets/js/motion.js"), "utf8");

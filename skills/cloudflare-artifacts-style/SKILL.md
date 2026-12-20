@@ -1,6 +1,6 @@
 ---
 name: cloudflare-artifacts-style
-description: "Build or restyle a landing page, SDK quickstart, or interactive product demo in the style of Cloudflare Artifacts (artifacts.cloudflare.app). Use for its graph-paper layout, copyable command rows, interactive feature grid, and tabbed live example."
+description: "Build or restyle a landing page, SDK quickstart, or interactive product demo in the style of Cloudflare Artifacts (artifacts.cloudflare.app): a graph-paper grid, copyable command rows, an interactive feature grid, and a tabbed live example beside its setup code. Use when the user names Cloudflare Artifacts, or wants a developer-product page where visitors copy an install command, try features in place, and switch between a demo and its code. Not for dashboards or app screens (use hairline-ui)."
 ---
 
 # Cloudflare Artifacts style

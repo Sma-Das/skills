@@ -1,6 +1,6 @@
 ---
 name: glyph-stream-motion
-description: "Build a product launch film or animated title sequence from a field of characters. Use for typed copy with an orange caret, flickering construction lines, tracking brackets, tiles that turn into 3D glyph cubes, tapered diagonal streamers with moving bars, and a radial reveal. Includes a seekable Canvas engine, original demo, and frame-by-frame timing catalog."
+description: "Build a product launch film or animated title sequence from a field of characters: typed copy with an orange caret, flickering construction lines, tracking brackets, tiles that turn into 3D glyph cubes, tapered diagonal streamers with moving bars, and a radial reveal. Includes a seekable Canvas engine, original demo, and frame-by-frame timing catalog. Use when the user wants a typographic launch video, a kinetic-type intro, or a story told in short typed lines that break apart into glyphs. Not for interface transitions (use hairline-motion or stitch-loop-motion)."
 ---
 
 # Glyph stream motion

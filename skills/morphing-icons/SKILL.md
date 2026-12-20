@@ -1,6 +1,6 @@
 ---
 name: morphing-icons
-description: "Build icons that morph into one another by moving three SVG lines: hamburger to close, play to pause, plus to minus, arrows that turn. Includes a dependency-free engine, React wrapper, sequencer, filmstrips, and a transition audit."
+description: "Build icons that morph into one another by moving three SVG lines: hamburger to close, play to pause, plus to minus, arrows that turn. Includes a dependency-free engine, React wrapper, sequencer, filmstrips, and a transition audit. Use when the user wants animated icon transitions, a menu button that becomes a close button, a play and pause toggle that morphs, or icons that change state without a crossfade. Not for static icon sets."
 ---
 
 # Morphing icons

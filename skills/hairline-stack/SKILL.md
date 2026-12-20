@@ -1,6 +1,6 @@
 ---
 name: hairline-stack
-description: "Build small Go applications with an embedded Svelte interface, including dashboards and analytical workspaces with shareable view state."
+description: "Build small Go applications with an embedded Svelte and Vite interface that ship as one binary, including dashboards and analytical workspaces with shareable view state. Includes a scaffold. Use when the user wants a new internal tool, dashboard, or analytics app with a Go backend, asks for Go with Svelte, or is extending an app built from this scaffold. Not for frontend-only design work (use hairline-ui)."
 ---
 
 # Hairline Stack
