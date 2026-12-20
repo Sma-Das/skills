@@ -36,6 +36,15 @@ func TestTrackerFindsSafePoints(t *testing.T) {
 		{"UTF-8 inside an OSC title", "\x1b]0;caf\xc3\xa9", false},
 		{"OSC with UTF-8 ended by BEL", "\x1b]0;caf\xc3\xa9\x07", true},
 		{"raw 0x9B in ground is not CSI", "\x9b31", true},
+		{"C1 ST ends a DCS entry", "\x1bP\x9c", true},
+		{"C1 ST ends DCS parameters", "\x1bP1;2\x9c", true},
+		{"C1 ST ends DCS intermediates", "\x1bP1$\x9c", true},
+		{"C1 CSI from a DCS header", "\x1bP1\x9b", false},
+		{"C1 inside a DCS body is payload", "\x1bPq\x9c", false},
+		{"C1 inside an ignored DCS is payload", "\x1bP:\x9c", false},
+		{"private marker after DCS params is ignored DCS", "\x1bP1?\x9c", false},
+		{"DCS param bytes after intermediates are ignored DCS", "\x1bP$1\x9c", false},
+		{"UTF-8 in a DCS body stays payload", "\x1bPqcaf\xc3\x9c", false},
 		{"two-byte escape", "\x1b7", true},
 		{"escape with intermediate", "\x1b(", false},
 		{"charset designation", "\x1b(B", true},
@@ -171,6 +180,17 @@ func TestMuxResyncDropsFramesForAStuckProgram(t *testing.T) {
 	m.Output([]byte("after\x1b\\"))
 	if strings.Contains(out.String(), "test1;") {
 		t.Fatal("a dropped frame was written after Resync")
+	}
+}
+
+func TestMuxFlushesAfterAC1TerminatedDCSHeader(t *testing.T) {
+	var out bytes.Buffer
+	m := NewMux(&out, "test1")
+	m.Output([]byte("\x1bP"))
+	m.Queue("resize", []byte("x"))
+	m.Output([]byte("\x9ctext"))
+	if want := "\x1bP\x9c" + frame(m, "resize", "x") + "text"; out.String() != want {
+		t.Fatalf("got %q, want %q", out.String(), want)
 	}
 }
 

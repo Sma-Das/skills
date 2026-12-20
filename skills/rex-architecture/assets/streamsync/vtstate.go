@@ -17,22 +17,27 @@ const (
 	EscapeInter       // ESC followed by intermediate bytes (0x20-0x2F)
 	CSI               // ESC [ ... until a final byte 0x40-0x7E
 	OSC               // ESC ] ... until BEL or ST
-	DCS               // ESC P ... until ST
+	DCSEntry          // ESC P, before any parameter or intermediate byte
+	DCSParam          // DCS parameters (digits and ';')
+	DCSInter          // DCS intermediate bytes (0x20-0x2F)
+	DCS               // DCS body (passthrough or ignored), until ST
 	APC               // ESC _, ESC ^ or ESC X (APC, PM, SOS) ... until ST
 )
 
 // Tracker follows the parser state of a byte stream. It does not interpret anything,
 // it only knows where sequences start and end and where UTF-8 code points end.
 //
-// The transitions follow Ghostty's parser table (src/terminal/parse_table.zig), with
-// the DCS sub-states merged into one:
+// The transitions follow Ghostty's parser table (src/terminal/parse_table.zig). Its
+// dcs_passthrough and dcs_ignore states are merged into DCS, because both end only on
+// ST, CAN or SUB and treat high bytes as payload:
 //
 //   - CAN and SUB abort any sequence. ESC starts a new one from any state, which is
 //     also how ST (ESC \) ends a string.
 //   - C0 controls inside ESC and CSI sequences run without ending them.
 //   - BEL ends OSC only. DCS, APC, PM and SOS end only with ST, CAN or SUB.
 //   - Ground decodes UTF-8, so raw 0x80-0x9F bytes there are not C1 controls. Inside
-//     ESC, CSI and APC strings they are. Inside OSC and DCS they are payload.
+//     ESC, CSI, the DCS header and APC strings they are. Inside OSC and the DCS body
+//     they are payload.
 //
 // If your program already runs a terminal emulator, ask its parser whether it is in
 // ground state instead, so the two can never disagree.
@@ -94,7 +99,7 @@ func (t *Tracker) step(b byte) {
 		case b == ']':
 			t.state = OSC
 		case b == 'P':
-			t.state = DCS
+			t.state = DCSEntry
 		case b == '_' || b == '^' || b == 'X':
 			t.state = APC
 		case b <= 0x7E:
@@ -112,6 +117,26 @@ func (t *Tracker) step(b byte) {
 		if b == 0x07 {
 			t.state = Ground
 		}
+	case DCSEntry:
+		switch {
+		case b >= 0x20 && b <= 0x2F:
+			t.state = DCSInter
+		case b == ':' || b >= 0x40 && b <= 0x7E:
+			t.state = DCS
+		case b >= 0x30 && b <= 0x3F:
+			t.state = DCSParam
+		}
+	case DCSParam:
+		switch {
+		case b >= 0x20 && b <= 0x2F:
+			t.state = DCSInter
+		case b == ':' || b >= 0x3C && b <= 0x3F || b >= 0x40 && b <= 0x7E:
+			t.state = DCS
+		}
+	case DCSInter:
+		if b >= 0x30 && b <= 0x7E {
+			t.state = DCS
+		}
 	case DCS, APC:
 		// Only ST, CAN, SUB or (for APC) a C1 control end these, handled above.
 	}
@@ -120,7 +145,7 @@ func (t *Tracker) step(b byte) {
 // honorsC1 reports whether raw 0x80-0x9F bytes act as C1 controls in this state.
 func (t *Tracker) honorsC1() bool {
 	switch t.state {
-	case Escape, EscapeInter, CSI, APC:
+	case Escape, EscapeInter, CSI, DCSEntry, DCSParam, DCSInter, APC:
 		return true
 	}
 	return false
@@ -129,7 +154,7 @@ func (t *Tracker) honorsC1() bool {
 func c1State(b byte) State {
 	switch b {
 	case 0x90:
-		return DCS
+		return DCSEntry
 	case 0x9B:
 		return CSI
 	case 0x9D:
