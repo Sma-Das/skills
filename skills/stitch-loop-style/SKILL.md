@@ -1,6 +1,6 @@
 ---
 name: stitch-loop-style
-description: "Restyle a product or marketing page in the visual language of stitch.google.com/loop: a mid-grey page with lighter rounded cards, one sans at weight 400, mono labels, a single indigo accent, aurora glows reserved for glass and light, and a hero where the product name is set huge with its round letters drawn as an orbit. Includes the full motion of stitch-loop-motion. Use when the user names Stitch Loop, or asks for a soft grey-on-grey page with glass cards and one indigo accent. For the motion alone on an existing look, use stitch-loop-motion."
+description: "Restyle a product or marketing page in the visual language of stitch.google.com/loop: a mid-grey page with lighter rounded cards, one sans at weight 400, mono labels, a single indigo accent, aurora glows reserved for glass and light, and a hero where the product name is set huge with its round letters drawn as an orbit. Includes the full motion of stitch-loop-motion. Use when the user asks for Stitch Loop's overall look, or asks for a soft grey-on-grey page with glass cards and one indigo accent. For the motion alone on an existing look, use stitch-loop-motion."
 ---
 
 # Stitch Loop style
