@@ -4,7 +4,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const skills = ["hairline-ui", "hairline-stack", "hairline-charts", "hairline-motion", "interface-polish", "xyne-style", "bendingspoons-style", "morphing-icons", "little-touches", "stitch-loop-motion", "stitch-loop-style", "cloudflare-artifacts-style", "glyph-stream-motion", "rex-architecture"];
+const skills = readdirSync(resolve(root, "skills"), { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
+  .map(entry => entry.name)
+  .sort();
+assert.ok(skills.length > 0, "no skills found in skills/");
+const readme = readFileSync(resolve(root, "README.md"), "utf8");
 for (const name of skills) {
   const folder = resolve(root, "skills", name);
   const text = readFileSync(resolve(folder, "SKILL.md"), "utf8");
@@ -15,7 +20,8 @@ for (const name of skills) {
   assert.ok(description, `${name}: description must be one double-quoted line`);
   assert.ok(description[1].length <= 1024, `${name}: description is over 1024 characters`);
   assert.match(description[1], /\bUse when\b/, `${name}: description must say when to use the skill ("Use when ...")`);
-  assert.ok(statSync(resolve(folder, "agents/openai.yaml")).isFile());
+  assert.ok(statSync(resolve(folder, "agents/openai.yaml")).isFile(), `${name}: missing agents/openai.yaml`);
+  assert.ok(readme.includes(`](skills/${name}/SKILL.md)`), `${name}: README.md does not link skills/${name}/SKILL.md`);
 }
 const motion = name => readFileSync(resolve(root, "skills", name, "assets/js/motion.js"), "utf8");
 assert.equal(motion("hairline-ui"), motion("hairline-motion"), "shared motion helpers drifted");
@@ -41,4 +47,4 @@ function checkLinks(folder) {
   }
 }
 checkLinks(root);
-console.log(`All ${skills.length} skill packages, local Markdown links, and shared motion helpers pass.`);
+console.log(`All ${skills.length} skill packages, README entries, local Markdown links, and shared motion helpers pass.`);
