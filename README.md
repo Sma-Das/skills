@@ -137,12 +137,22 @@ npx skills add Sma-Das/skills --skill glyph-stream-motion
 
 ### Launch film edit
 
-[launch-film-edit](skills/launch-film-edit/SKILL.md) cuts a product launch film so motion, sound, and story carry across the joins. Each shot can look finished while the full video still has no flow. The skill studies reference cuts, saves the choices as rules with skip conditions, then applies match cuts, beat cuts, J-cuts, sound bridges, product-demo clicks, and held end frames.
+[launch-film-edit](skills/launch-film-edit/SKILL.md) edits a product launch film so motion and sound carry across the cuts. You write the film as a list of shots instead of using a timeline. Each shot names the move that justifies its cut: a match cut, a beat cut, a J-cut, silence before the reveal, the click and the result, a held end card. The [moves](skills/launch-film-edit/references/moves.md) cover 22 references from [@beegnyc's thread](https://x.com/beegnyc/status/2134363157141582132). Each one says what breaks without it, when to skip it, and how to spot the problem in a draft.
 
-The guidance comes from [@beegnyc's 19 Dec 2026 thread](https://x.com/beegnyc/status/2134363157141582132): a GetHookd edit whose shots moved but did not flow, then 22 tutorials and breakdowns saved as editorial taste. The [catalog](skills/launch-film-edit/references/catalog.md) lists every reference with the author's one-line rule. The [study notes](skills/launch-film-edit/references/study.md) keep the watch-with-sound prompt. The [Northline demo](skills/launch-film-edit/assets/demo.html) plays a 24-second fictional launch on one canvas.
+[film.js](skills/launch-film-edit/assets/film.js) draws any frame from the shot list, with the split-screen editing breakdown from the original film under the picture. It generates the matching sound, records WebM, renders WAV, and lints the cut against the rules. The [Tern demo](skills/launch-film-edit/assets/demo.html) is a 35-second film for a fictional notes app that passes every check.
 
 ```sh
 npx skills add Sma-Das/skills --skill launch-film-edit
+```
+
+![Eight frames of the Tern film with the editing breakdown under each](skills/launch-film-edit/assets/filmstrip.jpg)
+
+### Taste from references
+
+[taste-from-references](skills/taste-from-references/SKILL.md) teaches an agent judgment from the tutorials and breakdowns you would give a human apprentice. It groups references under the questions they answer, studies each choice with the thread's prompt, and saves the results as rule cards. Each card says what breaks without the choice, when to skip it, how to spot the problem, and how to check it in code. launch-film-edit is a worked example.
+
+```sh
+npx skills add Sma-Das/skills --skill taste-from-references
 ```
 
 ### Morphing icons
@@ -192,7 +202,8 @@ The skills work with agents that support the [Agent Skills format](https://agent
 - “Use stitch-loop-motion to put an orbit around our sign-up button and make the dashboard cards enter like Stitch Loop.”
 - “Use stitch-loop-style to rebuild our landing page with our name, features, and copy.”
 - “Use glyph-stream-motion to turn our launch copy into a 20-second film. Keep the cube turn and let the streamers carry the eye across the frame.”
-- “Use launch-film-edit to cut this product film so the joins carry motion and sound, then hold the end card long enough to read.”
+- “Use launch-film-edit to turn this script into a 30-second launch film. Match the opening circle, drop the sound before the reveal, and make it pass the lint.”
+- “Use taste-from-references to study these 15 typography videos and save what they teach as a skill.”
 - “Use little-touches to find the moments in our send flow that deserve small details, and build them.”
 - “Use interface-polish to improve this app's typography, controls, and narrow-pane behavior without changing its visual identity.”
 
@@ -213,7 +224,7 @@ Generated, fictional data only.
 | ![Hairline UI, dark theme](skills/hairline-ui/assets/specimen-dark.png) | ![Hairline UI, light theme](skills/hairline-ui/assets/specimen-light.png) |
 | ![SVG charts, dark theme](skills/hairline-charts/assets/specimen-dark.png) | ![SVG charts, light theme](skills/hairline-charts/assets/specimen-light.png) |
 
-The interactive specimens use ES modules and must be served over HTTP. Serve the `skills/` directory on an address appropriate for your environment, then open `hairline-ui/assets/specimen.html`, `hairline-charts/assets/specimen.html`, `hairline-motion/assets/demo.html`, `xyne-style/assets/specimen.html`, `bendingspoons-style/assets/specimen.html`, `bendingspoons-style/assets/isometric.html`, `morphing-icons/assets/sequencer.html`, `little-touches/assets/demo.html`, `stitch-loop-motion/assets/demo.html`, `stitch-loop-style/assets/specimen.html`, or `launch-film-edit/assets/demo.html`. Keep sibling skill folders together for their relative asset imports.
+The interactive specimens use ES modules and must be served over HTTP. Serve the `skills/` directory on an address appropriate for your environment, then open `hairline-ui/assets/specimen.html`, `hairline-charts/assets/specimen.html`, `hairline-motion/assets/demo.html`, `xyne-style/assets/specimen.html`, `bendingspoons-style/assets/specimen.html`, `bendingspoons-style/assets/isometric.html`, `morphing-icons/assets/sequencer.html`, `little-touches/assets/demo.html`, `stitch-loop-motion/assets/demo.html`, or `stitch-loop-style/assets/specimen.html`. Keep sibling skill folders together for their relative asset imports.
 
 ## Development
 
@@ -226,6 +237,7 @@ node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
 node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
 node --test skills/glyph-stream-motion/assets/engine.test.mjs
+node --test skills/launch-film-edit/assets/film.test.mjs
 bash skills/hairline-stack/scripts/scaffold.sh /tmp/hairline-example example.com/hairline-example "Example dashboard"
 cd /tmp/hairline-example/web/ui
 npm install
