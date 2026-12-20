@@ -1,0 +1,4 @@
+interface:
+  display_name: "Launch Film Edit"
+  short_description: "Cut launch films so motion, sound, and story carry across joins"
+  default_prompt: "Use $launch-film-edit to cut this launch film so each join carries motion, sound, or story, then watch it with sound and muted at phone size."
