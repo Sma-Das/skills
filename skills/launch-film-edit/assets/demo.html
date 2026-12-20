@@ -140,7 +140,7 @@
         ctx.lineWidth = 2;
         for (let i = -3; i <= 3; i++) {
           ctx.beginPath();
-          ctx.ellipse(480, 250, 40 + i * 18, 118 - 20 * k, 0, 0, Math.PI * 2);
+          ctx.ellipse(480, 250, Math.abs(40 + i * 18), 118 - 20 * k, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
         label("which ads are winning", 480, 430, 28, "#161616", true);
