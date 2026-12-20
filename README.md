@@ -10,7 +10,7 @@ Agent skills for building and refining software: interface polish, restyles in t
 npx skills add Sma-Das/skills
 ```
 
-The installer asks which skills to add and which coding agents to add them to. To skip the prompt, name the skills:
+The installer asks which skills to add and which coding agents to add them to. To skip choosing skills, name them:
 
 ```sh
 npx skills add Sma-Das/skills --skill little-touches morphing-icons
@@ -311,12 +311,12 @@ node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
 node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
 node --test skills/glyph-stream-motion/assets/engine.test.mjs
-(cd skills/rex-architecture/assets/streamsync && go vet ./... && go test -race ./...)
+(cd skills/rex-architecture/assets/streamsync && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...)
 ```
 
-`check.mjs` finds every folder in `skills/`, validates its `SKILL.md` front matter and `agents/openai.yaml`, checks that the README links the skill, checks every local Markdown link, and checks that shared motion files haven't drifted between skills.
+`check.mjs` finds every folder in `skills/`, validates its `SKILL.md` front matter, checks that `agents/openai.yaml` exists (not its contents), checks that the README links the skill, checks every local Markdown link, and checks that shared motion files haven't drifted between skills.
 
-To test the Hairline scaffold, generate an app and run its own checks. It needs Node 22 and Go 1.22 or newer.
+To test the Hairline scaffold, generate an app from the repository root and run its own checks. It needs Node 22 and Go 1.22 or newer. The scaffold refuses to write into a folder that isn't empty.
 
 ```sh
 bash skills/hairline-stack/scripts/scaffold.sh /tmp/hairline-example example.com/hairline-example "Example dashboard"
@@ -324,15 +324,21 @@ cd /tmp/hairline-example/web/ui && npm install && npm test && npm run build
 cd ../.. && go vet ./... && go test ./...
 ```
 
-Add `--layout analysis` for the analysis workspace. It needs hairline-ui and hairline-charts next to hairline-stack. Commit the generated npm lockfile, then use `npm ci` for later installs. CI runs all of these checks on every push and pull request.
+For the analysis workspace, run this from the repository root. It needs hairline-ui and hairline-charts next to hairline-stack.
+
+```sh
+bash skills/hairline-stack/scripts/scaffold.sh --layout analysis /tmp/hairline-analysis example.com/hairline-analysis "Example analytics"
+```
+
+Commit the generated npm lockfile, then use `npm ci` for later installs. CI runs all of these checks on every push and pull request.
 
 ### Adding a skill
 
 1. Create `skills/<name>/SKILL.md` with `name: <name>` and a one-line, double-quoted `description`.
 2. Write the description as a trigger. Agents read only the description when deciding which skill to load. Say what the skill does in one sentence, then `Use when` with the requests and situations that should load it, then `Not for` with the nearby cases another skill handles better. Name brands and sites the user might mention. Keep it under 1024 characters.
-3. Add `agents/openai.yaml` with a display name, short description and default prompt.
-4. Add the skill to [Pick a skill](#pick-a-skill) and give it a section with an example prompt and its install command.
-5. Run `node scripts/check.mjs`. It fails if the description lacks `Use when`, runs over the limit, or if the README doesn't link the skill.
+3. Add `agents/openai.yaml` with an `interface` block holding `display_name` and `short_description`, and optionally a `default_prompt`.
+4. Add the skill to [Pick a skill](#pick-a-skill) and give it a section with an example prompt and its install command. The section must contain a visible Markdown link to `skills/<name>/SKILL.md`, not just an anchor, a heading or the install command.
+5. Run `node scripts/check.mjs`. It fails if the description lacks `Use when` or runs over the limit, if `agents/openai.yaml` is missing, or if the README has no visible link to the skill's `SKILL.md`.
 
 ## License
 

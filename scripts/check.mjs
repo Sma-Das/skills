@@ -5,11 +5,19 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skills = readdirSync(resolve(root, "skills"), { withFileTypes: true })
-  .filter(entry => entry.isDirectory())
+  .filter(entry => entry.isDirectory() && !entry.name.startsWith("."))
   .map(entry => entry.name)
   .sort();
 assert.ok(skills.length > 0, "no skills found in skills/");
-const readme = readFileSync(resolve(root, "README.md"), "utf8");
+// Links a reader can see: drop HTML comments, fenced code and inline code, then keep
+// [text](target) links that are not images.
+const readmeLinks = new Set(
+  [...readFileSync(resolve(root, "README.md"), "utf8")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
+    .replace(/`[^`\n]*`/g, "")
+    .matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)].map(match => match[1]),
+);
 for (const name of skills) {
   const folder = resolve(root, "skills", name);
   const text = readFileSync(resolve(folder, "SKILL.md"), "utf8");
@@ -21,7 +29,7 @@ for (const name of skills) {
   assert.ok(description[1].length <= 1024, `${name}: description is over 1024 characters`);
   assert.match(description[1], /\bUse when\b/, `${name}: description must say when to use the skill ("Use when ...")`);
   assert.ok(statSync(resolve(folder, "agents/openai.yaml")).isFile(), `${name}: missing agents/openai.yaml`);
-  assert.ok(readme.includes(`](skills/${name}/SKILL.md)`), `${name}: README.md does not link skills/${name}/SKILL.md`);
+  assert.ok(readmeLinks.has(`skills/${name}/SKILL.md`), `${name}: README.md has no visible link to skills/${name}/SKILL.md`);
 }
 const motion = name => readFileSync(resolve(root, "skills", name, "assets/js/motion.js"), "utf8");
 assert.equal(motion("hairline-ui"), motion("hairline-motion"), "shared motion helpers drifted");
