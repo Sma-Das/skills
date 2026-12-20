@@ -229,6 +229,10 @@ For the analysis layout, use `bash skills/hairline-stack/scripts/scaffold.sh --l
 
 The scaffold requires Node 22 and Go 1.22 or newer. Commit the generated npm lockfile, then use `npm ci` for subsequent installs. The repository workflow runs these checks on pull requests and pushes.
 
+### Descriptions are triggers
+
+Agents read only each skill's `description` when deciding which skill to load, so write it as a trigger. Say what the skill does in one sentence, then `Use when` with the requests, phrasings, and situations that should load it, then `Not for` with the nearby cases another skill handles better. Name brands and sites the user might mention. Keep it to one line of at most 1024 characters. `scripts/check.mjs` enforces the `Use when` clause and the length.
+
 ## License
 
 Instructions, code, and original assets are MIT licensed; see [LICENSE](LICENSE). The bundled DM Sans font uses the SIL Open Font License; retain [FONT-LICENSE.txt](skills/hairline-ui/assets/FONT-LICENSE.txt) when redistributing it.

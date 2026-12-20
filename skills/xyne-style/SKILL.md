@@ -1,6 +1,6 @@
 ---
 name: xyne-style
-description: "Restyle a product or marketing UI in the xyne.ai design language: dashed column rules, one vivid coral-red, wide-set highlight words, mono uppercase labels, flat tiles, and dash-field illustrations."
+description: "Restyle a product or marketing UI in the xyne.ai design language: dashed column rules, one vivid coral-red, wide-set highlight words, mono uppercase labels, flat tiles, and dash-field illustrations. Use when the user names Xyne or xyne.ai, or asks for an editorial page with a visible column grid, one red accent, and mono labels. Not for polishing an app's existing look (use interface-polish)."
 ---
 
 # Xyne style
