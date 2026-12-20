@@ -29,7 +29,7 @@ Attached video (not committed; 4.0 MB at 480×600, larger variants exist):
 - MP4 480×600 used for notes: https://video.twimg.com/amplify_video/2134363080423510017/vid/avc1/480x600/XZTlCzNOE4MiW1v-.mp4
 - Thumbnail: https://pbs.twimg.com/amplify_video_thumb/2134363080423510017/img/URzH9RNl5qhZDJdl.jpg
 
-The video is a split-screen breakdown, not the raw launch film. The top half is the GetHookd picture. The bottom half is a dark editing HUD: a skill list, the source being cited, a one-line rule, a filmstrip, a stacked timeline, and a waveform. Local copies of selected frames are in [stills/](stills/) and [filmstrip.jpg](filmstrip.jpg). The full file is linked above because every downloadable variant is over 2 MB.
+The video is a split-screen breakdown, not the raw launch film. The top half is the GetHookd picture. The bottom half is a dark editing HUD: a skill list, the source being cited, a one-line rule, a filmstrip, a stacked timeline, and a waveform. Local copies of selected frames are in the `stills` folder, starting with [t00.jpg](stills/t00.jpg), and in [filmstrip.jpg](filmstrip.jpg). The full file is linked above because every downloadable variant is over 2 MB.
 
 ## 2. First self-reply: the study prompt and pacing
 

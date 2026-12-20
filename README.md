@@ -135,6 +135,16 @@ npx skills add Sma-Das/skills --skill glyph-stream-motion
 
 ![Twelve frames of the Lattice film, from the construction grid through the cube turn and streamers to the closing mark](skills/glyph-stream-motion/assets/filmstrip.png)
 
+### Launch film edit
+
+[launch-film-edit](skills/launch-film-edit/SKILL.md) cuts a product launch film so motion, sound, and story carry across the joins. Each shot can look finished while the full video still has no flow. The skill studies reference cuts, saves the choices as rules with skip conditions, then applies match cuts, beat cuts, J-cuts, sound bridges, product-demo clicks, and held end frames.
+
+The guidance comes from [@beegnyc's 19 Dec 2026 thread](https://x.com/beegnyc/status/2134363157141582132): a GetHookd edit whose shots moved but did not flow, then 22 tutorials and breakdowns saved as editorial taste. The [catalog](skills/launch-film-edit/references/catalog.md) lists every reference with the author's one-line rule. The [study notes](skills/launch-film-edit/references/study.md) keep the watch-with-sound prompt. The [Northline demo](skills/launch-film-edit/assets/demo.html) plays a 24-second fictional launch on one canvas.
+
+```sh
+npx skills add Sma-Das/skills --skill launch-film-edit
+```
+
 ### Morphing icons
 
 [morphing-icons](skills/morphing-icons/SKILL.md) builds icons that morph into one another by moving three SVG lines, following Benji Taylor's [Morphing icons with Claude](https://benji.org/morphing-icons-with-claude). Menu becomes close, play becomes pause, and arrows and chevrons turn instead of warping. It includes:
@@ -182,6 +192,7 @@ The skills work with agents that support the [Agent Skills format](https://agent
 - “Use stitch-loop-motion to put an orbit around our sign-up button and make the dashboard cards enter like Stitch Loop.”
 - “Use stitch-loop-style to rebuild our landing page with our name, features, and copy.”
 - “Use glyph-stream-motion to turn our launch copy into a 20-second film. Keep the cube turn and let the streamers carry the eye across the frame.”
+- “Use launch-film-edit to cut this product film so the joins carry motion and sound, then hold the end card long enough to read.”
 - “Use little-touches to find the moments in our send flow that deserve small details, and build them.”
 - “Use interface-polish to improve this app's typography, controls, and narrow-pane behavior without changing its visual identity.”
 
@@ -202,7 +213,7 @@ Generated, fictional data only.
 | ![Hairline UI, dark theme](skills/hairline-ui/assets/specimen-dark.png) | ![Hairline UI, light theme](skills/hairline-ui/assets/specimen-light.png) |
 | ![SVG charts, dark theme](skills/hairline-charts/assets/specimen-dark.png) | ![SVG charts, light theme](skills/hairline-charts/assets/specimen-light.png) |
 
-The interactive specimens use ES modules and must be served over HTTP. Serve the `skills/` directory on an address appropriate for your environment, then open `hairline-ui/assets/specimen.html`, `hairline-charts/assets/specimen.html`, `hairline-motion/assets/demo.html`, `xyne-style/assets/specimen.html`, `bendingspoons-style/assets/specimen.html`, `bendingspoons-style/assets/isometric.html`, `morphing-icons/assets/sequencer.html`, `little-touches/assets/demo.html`, `stitch-loop-motion/assets/demo.html`, or `stitch-loop-style/assets/specimen.html`. Keep sibling skill folders together for their relative asset imports.
+The interactive specimens use ES modules and must be served over HTTP. Serve the `skills/` directory on an address appropriate for your environment, then open `hairline-ui/assets/specimen.html`, `hairline-charts/assets/specimen.html`, `hairline-motion/assets/demo.html`, `xyne-style/assets/specimen.html`, `bendingspoons-style/assets/specimen.html`, `bendingspoons-style/assets/isometric.html`, `morphing-icons/assets/sequencer.html`, `little-touches/assets/demo.html`, `stitch-loop-motion/assets/demo.html`, `stitch-loop-style/assets/specimen.html`, or `launch-film-edit/assets/demo.html`. Keep sibling skill folders together for their relative asset imports.
 
 ## Development
 
