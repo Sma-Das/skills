@@ -28,6 +28,15 @@ jobs:
         run: node --test skills/glyph-stream-motion/assets/engine.test.mjs
       - name: Check every palette
         run: node skills/hairline-ui/scripts/palette.mjs --all
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Test stream sync reference
+        working-directory: skills/rex-architecture/assets/streamsync
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race ./...
   scaffold:
     needs: validate
     runs-on: ubuntu-latest

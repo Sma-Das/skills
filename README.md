@@ -1,6 +1,6 @@
 # Skills
 
-Reusable agent skills for building and refining software. Interface polish is a standalone skill. Hairline is a related family of design, stack, chart, and motion skills within this collection. Choose the skills that fit the project and keep your own product, data, framework, and brand colors.
+Reusable agent skills for building and refining software. Interface polish is a standalone skill. Rex architecture covers how long-running tools hold state and talk to clients and agents. Hairline is a related family of design, stack, chart, and motion skills within this collection. Choose the skills that fit the project and keep your own product, data, framework, and brand colors.
 
 [![skills.sh](https://skills.sh/b/Sma-Das/skills)](https://skills.sh/Sma-Das/skills)
 
@@ -37,6 +37,16 @@ npx skills add Sma-Das/skills --skill little-touches
 | Light | Dark |
 | --- | --- |
 | ![Little touches specimen, light](skills/little-touches/assets/specimen-light.png) | ![Little touches specimen, dark](skills/little-touches/assets/specimen-dark.png) |
+
+### Rex architecture
+
+[rex-architecture](skills/rex-architecture/SKILL.md) applies the architecture behind [Rex](https://superlogical.com/rex), Superlogical's terminal multiplexer, to your own daemons, session servers, agent runners and CLIs. A server owns all state and clients are disposable replicas. Clients attach with a snapshot and then follow the raw stream, resuming from an exact byte offset after a disconnect. Control frames go into the stream only at parser-safe points. Events carry gapless sequence numbers, the API describes itself and translates for older clients, and upgrades hand off a lock instead of racing. The [pattern catalog](skills/rex-architecture/references/patterns.md) gives each technique with its test and its trap, and [agent-cli.md](skills/rex-architecture/references/agent-cli.md) lists what makes a CLI easy for coding agents to drive.
+
+[streamsync](skills/rex-architecture/assets/streamsync/README.md) is a small Go package with tests for the parts that are easy to get wrong: a parser-state tracker, a resumable backlog, a mux that splices nonce-tagged control frames at safe points, and an event log with snapshot watermarks. It has no dependencies, so copy the files you need. Rex is closed source and none of its code is here. The evidence and the method are in [research/rex](research/rex/analysis.md).
+
+```sh
+npx skills add Sma-Das/skills --skill rex-architecture
+```
 
 ### Cloudflare Artifacts style
 
@@ -184,6 +194,8 @@ The skills work with agents that support the [Agent Skills format](https://agent
 - “Use glyph-stream-motion to turn our launch copy into a 20-second film. Keep the cube turn and let the streamers carry the eye across the frame.”
 - “Use little-touches to find the moments in our send flow that deserve small details, and build them.”
 - “Use interface-polish to improve this app's typography, controls, and narrow-pane behavior without changing its visual identity.”
+- “Use rex-architecture so our dev servers keep running when the terminal closes and several windows can follow the same logs.”
+- “Use rex-architecture to make our deploy CLI easy for Claude Code to drive without polling.”
 
 Bright, saturated color recommendations cover copper-orange, sky blue, leaf green, red-coral, gold, violet, and monochrome chrome with vivid categorical colors. Dark and light themes share semantic tokens; a generator creates custom palettes and checks contrast. The style does not require black and bronze.
 
@@ -215,6 +227,7 @@ node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
 node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
 node --test skills/glyph-stream-motion/assets/engine.test.mjs
+(cd skills/rex-architecture/assets/streamsync && go vet ./... && go test -race ./...)
 bash skills/hairline-stack/scripts/scaffold.sh /tmp/hairline-example example.com/hairline-example "Example dashboard"
 cd /tmp/hairline-example/web/ui
 npm install
