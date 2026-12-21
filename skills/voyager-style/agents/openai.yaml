@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voyager Style"
+  short_description: "Graph paper, registration squares, generative hero sheet, and scientific case-study modules"
+  default_prompt: "Use $voyager-style to restyle this research or product launch page with the graph-paper architecture, generative hero sheet, halftone cards, and interactive modules of OpenAI Voyager."
