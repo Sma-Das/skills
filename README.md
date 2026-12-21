@@ -32,6 +32,7 @@ The skills follow the [Agent Skills format](https://agentskills.io/), so they wo
 | Black, white and lime bands, pastel cards, a turning card ring, isometric drawings | [bendingspoons-style](#bendingspoons-style) |
 | Grey-on-grey cards, one indigo, a hero with an orbiting comet | [stitch-loop-style](#stitch-loop) |
 | A product page with copyable commands, live previews and demo/code switches | [cloudflare-artifacts-style](#cloudflare-artifacts-style) |
+| Architectural graph paper, corner squares, generative hero sheet, halftone plates and matrix explorer | [voyager-style](#voyager-style) |
 | **Add motion** | |
 | An orbiting comet, overlapping entrances, cards that tip up, a docking header | [stitch-loop-motion](#stitch-loop) |
 | A short product film made from a field of moving characters | [glyph-stream-motion](#glyph-stream-motion) |
@@ -190,6 +191,29 @@ npx skills add Sma-Das/skills --skill cloudflare-artifacts-style
 
 [Mobile layout](skills/cloudflare-artifacts-style/assets/mobile.png)
 
+### voyager-style
+
+[voyager-style](skills/voyager-style/SKILL.md) restyles a research launch or technical showcase page in the design language and generative motion of [OpenAI Voyager](https://openai.com/index/voyager/): centered 24px graph paper with opaque reading panels, full-bleed hairline rules pinned by `7 × 7px` square registration marks, deep-teal ink with cyan and acid-lime accents, and native light and dark themes. It ships tokens and components ([voyager.css](skills/voyager-style/assets/voyager.css)), a [Helios specimen](skills/voyager-style/assets/specimen.html), and these moving parts:
+
+- an interactive Canvas hero sheet ([hero-sheet.js](skills/voyager-style/assets/js/hero-sheet.js)) with a 5-phase draw-in (`0–7s`), 25-second quintic panel morphing, radial ray fan, cyan-to-lime fluid contour plume, orbital rings, stipple field, and draggable square nodes with a `1.25s` spring return
+- four generative ruled section dividers (`helix`, `waveform`, `flow`, `vortex`) in [dividers.js](skills/voyager-style/assets/js/dividers.js)
+- a 3-over-4 hairline capability grid with 8 interruptible mechanical halftone SVG hover plates ([plates.js](skills/voyager-style/assets/js/plates.js), [hover-plates.md](skills/voyager-style/references/hover-plates.md)) and a paper-curtain visual tour drawer
+- a rotating testimonial wash card with sliding pointer, sticky chapter bar with reading progress rule, accessible before/after comparison slider, and 6-checkpoint pass-rate pixel matrix explorer with a `15 × 15` magnified loupe
+
+In dark mode, the source's lime button hover (`#638d36`) sits below WCAG AA with white text, so the token defaults to `#496d24`; `data-fidelity="exact"` restores the source value.
+
+> Use voyager-style to build a launch page for our frontier research program with the generative hero sheet, halftone capability cards, and interactive pass-rate matrix.
+
+```sh
+npx skills add Sma-Das/skills --skill voyager-style
+```
+
+| Light | Dark |
+| --- | --- |
+| ![Voyager style specimen hero, light](skills/voyager-style/assets/specimen-light.png) | ![Voyager style specimen hero, dark](skills/voyager-style/assets/specimen-dark.png) |
+| ![Voyager style halftone capability grid and hover state, light](skills/voyager-style/assets/cards-light.png) | ![Voyager style halftone capability grid and hover state, dark](skills/voyager-style/assets/cards-hover-dark.png) |
+| ![Voyager style checkpoint matrix explorer and waveform divider, dark](skills/voyager-style/assets/explorer-dark.png) | [Mobile layout](skills/voyager-style/assets/mobile-light.png) |
+
 ## Add motion
 
 The motion half of Stitch Loop is described [above](#stitch-loop), and hairline-motion is part of [Hairline](#hairline).
@@ -299,6 +323,7 @@ Then open `http://localhost:8000/` plus the path in the table. Keep sibling skil
 | Bending Spoons isometric scenes | `bendingspoons-style/assets/isometric.html` | No |
 | Stitch Loop motion demo | `stitch-loop-motion/assets/demo.html` | No |
 | Stitch Loop style specimen | `stitch-loop-style/assets/specimen.html` | No |
+| Voyager style specimen | `voyager-style/assets/specimen.html` | No |
 
 ## Repository layout
 
@@ -327,6 +352,7 @@ node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
 node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
 node --test skills/glyph-stream-motion/assets/engine.test.mjs
+node --test skills/voyager-style/assets/js/hero-sheet.test.mjs
 (cd skills/rex-architecture/assets/streamsync && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...)
 ```
 
