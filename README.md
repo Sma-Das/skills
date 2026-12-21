@@ -1,6 +1,6 @@
 # Skills
 
-Agent skills for building and refining software: interface polish, restyles in the design language of sites people admire, motion, a small Go and Svelte stack with charts, and an architecture guide for long-running tools. Each skill keeps your own product, data, framework and brand.
+Agent skills for building and refining software: interface polish, restyles in the design language of sites people admire, motion, a small Go and Svelte stack with charts, architecture for long-running tools, and parallel research. Each skill keeps your own product, data, framework and brand.
 
 [![skills.sh](https://skills.sh/b/Sma-Das/skills)](https://skills.sh/Sma-Das/skills)
 
@@ -42,6 +42,8 @@ The skills follow the [Agent Skills format](https://agentskills.io/), so they wo
 | Hand-built SVG charts: shares, comparisons, trends, treemaps, heatmaps | [hairline-charts](#hairline) |
 | **Architect a long-running tool** | |
 | Daemons and CLIs that survive disconnects and restarts and that agents can drive | [rex-architecture](#rex-architecture) |
+| **Coordinate multiple agents** | |
+| Split a large task across agents or check the evidence behind a research report | [agent-swarm](#agent-swarm) |
 
 Style skills apply a visual language to your product. None of them copy the source's logo, product names, photography or copy, and every specimen uses a fictional product.
 
@@ -257,6 +259,20 @@ The [pattern catalog](skills/rex-architecture/references/patterns.md) gives each
 
 ```sh
 npx skills add Sma-Das/skills --skill rex-architecture
+```
+
+## Coordinate multiple agents
+
+### agent-swarm
+
+[agent-swarm](skills/agent-swarm/SKILL.md) divides a large task into independent assignments, gives each agent its own notebook and combines the results. In research mode, separate agents check each claim against its sources. The report flags unanswered questions and leaves out claims that failed verification.
+
+The instructions use Grok's `spawn_subagent` and `get_command_or_subagent_output` tools. Other hosts need equivalent tools. The host's limits determine how many agents can run at once and whether they can delegate further.
+
+> Use agent-swarm to compare the migration guides for each major version of our framework. Cite the guide for each breaking change and flag any versions you couldn't verify.
+
+```sh
+npx skills add Sma-Das/skills --skill agent-swarm
 ```
 
 ## Try the demos
