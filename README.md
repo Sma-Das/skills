@@ -36,6 +36,7 @@ The skills follow the [Agent Skills format](https://agentskills.io/), so they wo
 | **Add motion** | |
 | An orbiting comet, overlapping entrances, cards that tip up, a docking header | [stitch-loop-motion](#stitch-loop) |
 | A short product film made from a field of moving characters | [glyph-stream-motion](#glyph-stream-motion) |
+| A launch film edited from a shot list, with matching sound and a lint for the cuts | [launch-film-edit](#launch-film-edit) |
 | Sound motion decisions: curves, springs, interruption, FLIP, reduced motion | [hairline-motion](#hairline) |
 | **Build a data app with the Hairline family** | |
 | Flat, typography-led UI with dark and light themes and palettes | [hairline-ui](#hairline) |
@@ -45,6 +46,8 @@ The skills follow the [Agent Skills format](https://agentskills.io/), so they wo
 | Daemons and CLIs that survive disconnects and restarts and that agents can drive | [rex-architecture](#rex-architecture) |
 | **Coordinate multiple agents** | |
 | Split a large task across agents or check the evidence behind a research report | [agent-swarm](#agent-swarm) |
+| **Teach an agent from references** | |
+| Turn tutorials and breakdowns into rule cards an agent can apply | [taste-from-references](#taste-from-references) |
 
 Style skills apply a visual language to your product. None of them copy the source's logo, product names, photography or copy, and every specimen uses a fictional product.
 
@@ -232,6 +235,20 @@ npx skills add Sma-Das/skills --skill glyph-stream-motion
 
 ![Twelve frames of the Lattice film, from the construction grid through the cube turn and streamers to the closing mark](skills/glyph-stream-motion/assets/filmstrip.png)
 
+### launch-film-edit
+
+[launch-film-edit](skills/launch-film-edit/SKILL.md) edits a product launch film so motion and sound carry across the cuts. You write the film as a list of shots instead of using a timeline. Each shot names the move that justifies its cut: a match cut, a beat cut, a J-cut, silence before the reveal, the click and the result, a held end card. The [moves](skills/launch-film-edit/references/moves.md) cover 22 references from [@beegnyc's thread](https://x.com/beegnyc/status/2134363157141582132). Each one says what breaks without it, when to skip it, and how to spot the problem in a draft.
+
+[film.js](skills/launch-film-edit/assets/film.js) draws any frame from the shot list, with the split-screen editing breakdown from the original film under the picture. It generates the matching sound, records WebM, renders WAV, and lints the cut against the rules. The [Tern demo](skills/launch-film-edit/assets/demo.html) is a 35-second film for a fictional notes app that passes every check.
+
+> Use launch-film-edit to turn this script into a 30-second launch film. Match the opening circle, drop the sound before the reveal, and make it pass the lint.
+
+```sh
+npx skills add Sma-Das/skills --skill launch-film-edit
+```
+
+![Eight frames of the Tern film with the editing breakdown under each](skills/launch-film-edit/assets/filmstrip.jpg)
+
 ## Hairline
 
 The Hairline family provides flat, typography-led interfaces, a small Go and Svelte stack, hand-built SVG charts, and restrained motion. Use its skills on their own or together.
@@ -299,6 +316,18 @@ The instructions use Grok's `spawn_subagent` and `get_command_or_subagent_output
 npx skills add Sma-Das/skills --skill agent-swarm
 ```
 
+## Teach an agent from references
+
+### taste-from-references
+
+[taste-from-references](skills/taste-from-references/SKILL.md) teaches an agent judgment from the tutorials and breakdowns you would give a human apprentice. It groups references under the questions they answer, studies each choice with the thread's prompt, and saves the results as rule cards. Each card says what breaks without the choice, when to skip it, how to spot the problem, and how to check it in code. launch-film-edit is a worked example.
+
+> Use taste-from-references to study these 15 typography videos and save what they teach as a skill.
+
+```sh
+npx skills add Sma-Das/skills --skill taste-from-references
+```
+
 ## Try the demos
 
 Three demos open straight from disk. The rest load ES modules, which browsers block on `file://`, so serve the `skills/` folder over HTTP:
@@ -352,6 +381,7 @@ node skills/morphing-icons/scripts/audit.mjs --strict
 node --test skills/bendingspoons-style/assets/js/iso.test.mjs
 node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
 node --test skills/glyph-stream-motion/assets/engine.test.mjs
+node --test skills/launch-film-edit/assets/film.test.mjs
 node --test skills/voyager-style/assets/js/hero-sheet.test.mjs
 (cd skills/rex-architecture/assets/streamsync && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...)
 ```

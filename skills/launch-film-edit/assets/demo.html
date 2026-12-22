@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern launch film</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0c0f; --panel: #15171c; --line: #262932; --text: #e9e9ec; --dim: #9a9da6; --accent: #ffe45c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: start; }
+  main.wide { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  canvas { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #3a3e49; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=range] { flex: 1 1 200px; accent-color: var(--accent); }
+  output { font: 13px ui-monospace, Menlo, monospace; color: var(--dim); min-width: 11ch; text-align: right; font-variant-numeric: tabular-nums; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 20px 0 8px; font-weight: 600; }
+  p { margin: 0 0 8px; color: var(--dim); }
+  ol { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  li.warn::marker { color: #ff8a65; }
+  .shot { cursor: pointer; }
+  .shot[aria-current] { color: var(--accent); }
+  kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  body.capture main { display: block; max-width: none; padding: 0; }
+  body.capture aside, body.capture .controls { display: none; }
+  body.capture canvas { border-radius: 0; }
+</style>
+</head>
+<body>
+<main id="main">
+  <section>
+    <canvas id="film" aria-label="Tern launch film with an editing breakdown"></canvas>
+    <div class="controls">
+      <button id="play" type="button">Play</button>
+      <input id="scrub" type="range" min="0" step="0.001" value="0" aria-label="Film time">
+      <output id="clock">0.00 / 0.00</output>
+      <button id="hud" type="button" aria-pressed="true">Breakdown</button>
+      <button id="record" type="button">Record WebM</button>
+      <button id="wav" type="button">Save WAV</button>
+    </div>
+  </section>
+  <aside>
+    <h1>Tern</h1>
+    <p>A fictional launch film written as a list of shots in <code>board.js</code>. The panel under the picture names the rule each cut uses. <kbd>Space</kbd> plays, <kbd>←</kbd> <kbd>→</kbd> step a frame, <kbd>Shift</kbd> with an arrow jumps a cut.</p>
+    <h2>Shots</h2>
+    <ol id="shots"></ol>
+    <h2>Taste checks</h2>
+    <ol id="lint"></ol>
+  </aside>
+</main>
+<script src="film.js"></script>
+<script src="board.js"></script>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const capture = params.has('capture');
+  if (capture) document.body.classList.add('capture');
+  const canvas = document.getElementById('film');
+  const $ = id => document.getElementById(id);
+  let hud = params.get('hud') !== '0';
+  let player, t = 0, playing = false, last = 0, audio = null, sound = null;
+
+  function build() {
+    player = Film.create(canvas, BOARD, { hud });
+    $('main').classList.toggle('wide', !hud);
+    $('scrub').max = String(player.duration);
+    $('hud').setAttribute('aria-pressed', String(hud));
+    window.player = player;
+    render();
+  }
+
+  function render() {
+    player.renderAt(t);
+    $('scrub').value = String(t);
+    $('clock').textContent = `${t.toFixed(2)} / ${player.duration.toFixed(2)}`;
+    $('play').textContent = playing ? 'Pause' : 'Play';
+    const current = Film.shotAt(player.film, t).i;
+    document.querySelectorAll('.shot').forEach((li, i) => li.toggleAttribute('aria-current', i === current));
+  }
+
+  function startSound(dest) {
+    if (!audio) audio = new AudioContext();
+    audio.resume();
+    sound = Film.scheduleAudio(audio, player.film, t, dest || audio.destination);
+  }
+  function stopSound() { if (sound) sound.stop(); sound = null; }
+
+  function setPlaying(next, dest) {
+    if (next === playing) return;
+    playing = next;
+    stopSound();
+    if (playing) {
+      if (t >= player.duration) t = 0;
+      startSound(dest);
+      last = performance.now();
+      requestAnimationFrame(tick);
+    }
+    render();
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    t = Math.min(player.duration, t + (now - last) / 1000);
+    last = now;
+    if (t >= player.duration) { playing = false; stopSound(); if (recorder) recorder.stop(); }
+    render();
+    if (playing) requestAnimationFrame(tick);
+  }
+
+  function seek(v) { setPlaying(false); t = Math.max(0, Math.min(player.duration, v)); render(); }
+
+  // Real-time recording: the canvas stream plus the same mix the speakers hear.
+  let recorder = null;
+  $('record').addEventListener('click', () => {
+    if (recorder) return;
+    setPlaying(false);
+    t = 0;
+    if (!audio) audio = new AudioContext();
+    const dest = audio.createMediaStreamDestination();
+    const stream = new MediaStream([...canvas.captureStream(Film.FPS).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const chunks = [];
+    recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm' });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      download(new Blob(chunks, { type: 'video/webm' }), 'tern.webm');
+      recorder = null;
+      $('record').textContent = 'Record WebM';
+    };
+    recorder.start();
+    $('record').textContent = 'Recording…';
+    setPlaying(true, dest);
+  });
+
+  $('wav').addEventListener('click', async () => {
+    $('wav').textContent = 'Rendering…';
+    download(Film.toWav(await Film.renderAudio(player.film)), 'tern.wav');
+    $('wav').textContent = 'Save WAV';
+  });
+
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  $('scrub').addEventListener('input', e => seek(Number(e.target.value)));
+  $('hud').addEventListener('click', () => { hud = !hud; build(); });
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.code !== 'Space') return;
+    const cuts = player.film.shots.map(s => s.t0);
+    if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+    else if (e.code === 'ArrowRight' && e.shiftKey) { e.preventDefault(); seek(cuts.find(c => c > t + 1e-3) ?? player.duration); }
+    else if (e.code === 'ArrowLeft' && e.shiftKey) { e.preventDefault(); seek([...cuts].reverse().find(c => c < t - 1e-3) ?? 0); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); seek(t + 1 / Film.FPS); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); seek(t - 1 / Film.FPS); }
+  });
+
+  build();
+  for (const s of player.film.shots) {
+    const li = document.createElement('li');
+    li.className = 'shot';
+    li.tabIndex = 0;
+    const move = Film.MOVES[s.rule];
+    li.textContent = `${s.t0.toFixed(1)} s · ${s.say || move.rule}`;
+    li.addEventListener('click', () => seek(s.t0 + 0.001));
+    li.addEventListener('keydown', e => { if (e.key === 'Enter') seek(s.t0 + 0.001); });
+    $('shots').append(li);
+  }
+  const notes = player.lint();
+  if (!notes.length) $('lint').innerHTML = '<li>No problems found.</li>';
+  for (const n of notes) {
+    const li = document.createElement('li');
+    li.className = n.level;
+    li.textContent = `${n.shot == null ? 'Film' : `Shot ${n.shot + 1}`} · ${Film.MOVES[n.rule].name}: ${n.message}`;
+    $('lint').append(li);
+  }
+  if (!capture && matchMedia('(prefers-reduced-motion: reduce)').matches) seek(player.film.shots.at(-1).t0 + 1);
+  window.ready = true;
+})();
+</script>
+</body>
+</html>
