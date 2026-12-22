@@ -1,6 +1,6 @@
 ---
 name: stitch-loop-motion
-description: "Add the motion language of stitch.google.com/loop to any interface: a comet that orbits a track with a tapered ribbon of light and pulsing checkpoints, overlapping entrance choreography, cards that tip up out of the page, a card row where the hovered card widens and draws its chart while the others make room, slot-machine reels and step rails on one clock, a morphing card strip whose arriving card assembles itself, and a docking header. Works without the Stitch Loop look."
+description: "Add the motion language of stitch.google.com/loop to any interface: a comet that orbits a track with a tapered ribbon of light and pulsing checkpoints, overlapping entrance choreography, cards that tip up out of the page, a card row where the hovered card widens and draws its chart, slot-machine reels and step rails on one clock, a card strip whose arriving card assembles itself, and a docking header. Works without the Stitch Loop look. Use when the user asks for Stitch Loop's animations, or wants an orbiting comet, staggered entrance choreography, or a widening hover card row on an existing design. For the full Stitch Loop look, use stitch-loop-style."
 ---
 
 # Stitch Loop motion

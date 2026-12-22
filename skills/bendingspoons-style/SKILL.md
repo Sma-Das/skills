@@ -1,6 +1,6 @@
 ---
 name: bendingspoons-style
-description: "Restyle a product or marketing site in the bendingspoons.com design language: full-bleed black, white, and lime bands, a tight grotesque with serif-italic emphasis, very round pastel cards, isometric line illustrations, and blur-in scroll motion."
+description: "Restyle a product or marketing site in the bendingspoons.com design language: full-bleed black, white, and lime bands, a tight grotesque with serif-italic emphasis, very round pastel cards, isometric line illustrations, and blur-in scroll motion. Use when the user names Bending Spoons or bendingspoons.com, or asks for a bold black-and-lime poster look with big centred type and rounded colour cards. Not for polishing an app's existing look (use interface-polish)."
 ---
 
 # Bending Spoons style

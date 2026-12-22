@@ -1,6 +1,6 @@
 ---
 name: hairline-ui
-description: "Design and build flat, typography-led dashboards and analytical interfaces with expressive color, clear hierarchy, and precise interactions."
+description: "Design and build flat, typography-led dashboards and analytical interfaces with expressive color, clear hierarchy, and precise interactions. Includes palette presets. Use when the user asks for a new dashboard, admin panel, monitoring overview, analysis workspace, or data-heavy screen, or wants one redesigned around its data instead of cards and decoration. Not for polishing an app whose look should stay (use interface-polish) or for marketing pages (use a style skill such as xyne-style)."
 ---
 
 # Hairline UI

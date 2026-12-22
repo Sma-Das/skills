@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introducing Meridian Helios — Voyager Style Specimen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="voyager.css">
+</head>
+<body class="vg-page">
+  <header class="vg-topbar">
+    <div class="vg-topbar-inner">
+      <a class="vg-brand" href="#top">
+        <span class="vg-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2" y="2" width="14" height="14"></rect>
+            <rect x="6.5" y="6.5" width="5" height="5" fill="currentColor"></rect>
+          </svg>
+        </span>
+        Meridian Labs
+      </a>
+
+      <ul class="vg-nav-links">
+        <li><a href="#overview">Program</a></li>
+        <li><a href="#capabilities">Capabilities</a></li>
+        <li><a href="#photonics">Photonics</a></li>
+        <li><a href="#verification">Verification</a></li>
+        <li><a href="#availability">Availability</a></li>
+      </ul>
+
+      <div class="vg-topbar-actions">
+        <button type="button" class="vg-btn vg-btn-ghost" id="theme-toggle" aria-label="Switch color theme">
+          Theme: Auto
+        </button>
+        <a class="vg-btn vg-btn-ink" href="#contact">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero: animated nav rule + interactive generative scientific sheet + split cover -->
+    <section class="vg-hero" aria-label="Introducing Meridian Helios">
+      <div class="vg-shell">
+        <div class="vg-row vg-nav-rule" aria-hidden="true"><span></span></div>
+      </div>
+
+      <div class="vg-stage" data-vg-hero>
+        <canvas class="vg-stage-canvas" aria-hidden="true"></canvas>
+        <div class="vg-handles" aria-label="Interactive diagram handles"></div>
+        <div class="vg-stage-hud">
+          <span class="vg-stage-pill" aria-hidden="true">Drag square nodes</span>
+          <button type="button" class="vg-stage-pill" data-vg-hero-toggle aria-pressed="false">Pause</button>
+        </div>
+      </div>
+
+      <div class="vg-shell">
+        <div class="vg-row vg-cover">
+          <h1 class="vg-cover-title">
+            <span>Introducing Meridian</span>
+            <strong>Helios</strong>
+          </h1>
+          <div class="vg-cover-details">
+            <p>A research program pairing autonomous simulation models with engineering teams to solve longstanding problems across photonics, silicon, and verified systems.</p>
+            <a class="vg-btn vg-btn-accent" href="#capabilities">
+              See results <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="vg-shell">
+      <!-- Rotating partner testimonials -->
+      <section class="vg-row vg-panel vg-quotes" data-vg-quotes aria-label="Partner perspectives">
+        <div class="vg-quotes-bar">
+          <span class="vg-quotes-eyebrow">Early research partners</span>
+          <div class="vg-quotes-controls">
+            <button type="button" class="vg-icon-btn" data-vg-quotes-toggle aria-pressed="false" aria-label="Pause testimonials">❚❚</button>
+            <span class="vg-quotes-count" data-vg-quotes-count>1 of 4</span>
+            <button type="button" class="vg-icon-btn" data-vg-quotes-prev aria-label="Previous testimonial">←</button>
+            <button type="button" class="vg-icon-btn" data-vg-quotes-next aria-label="Next testimonial">→</button>
+          </div>
+        </div>
+
+        <div class="vg-quote-card">
+          <figure class="vg-quote-figure" data-vg-quote-item="0">
+            <div class="vg-quote-meta">
+              <span class="vg-quote-org">Kestrel Photonics</span>
+              <figcaption>Elena Park, Chief Silicon Architect</figcaption>
+            </div>
+            <blockquote>
+              <p>“Helios explored coupler geometries we had never considered in ten years of tape-outs, cutting insertion loss by 31% while holding foundry tolerances across every process corner.”</p>
+            </blockquote>
+          </figure>
+
+          <figure class="vg-quote-figure" data-vg-quote-item="1" hidden>
+            <div class="vg-quote-meta">
+              <span class="vg-quote-org">Northwind Robotics</span>
+              <figcaption>Tomasz Kowalski, Principal Controls Lead</figcaption>
+            </div>
+            <blockquote>
+              <p>“Instead of tuning contact controllers for weeks, our engineers specify physical constraints once and iterate directly with verified policies on hardware the same afternoon.”</p>
+            </blockquote>
+          </figure>
+
+          <figure class="vg-quote-figure" data-vg-quote-item="2" hidden>
+            <div class="vg-quote-meta">
+              <span class="vg-quote-org">Vela Compute</span>
+              <figcaption>Priya Subramanian, VP of Kernel Systems</figcaption>
+            </div>
+            <blockquote>
+              <p>“We handed Helios our hand-tuned matrix pipeline expecting incremental gains. Within six hours it discovered a tiling schedule that outperformed our internal baseline by 1.48x.”</p>
+            </blockquote>
+          </figure>
+
+          <figure class="vg-quote-figure" data-vg-quote-item="3" hidden>
+            <div class="vg-quote-meta">
+              <span class="vg-quote-org">Solstice Labs</span>
+              <figcaption>Marcus Vance, Director of Formal Methods</figcaption>
+            </div>
+            <blockquote>
+              <p>“Seeing autonomous agents hold architectural invariants steady across forty-eight hours of continuous compiler verification changed how we scope long-horizon systems work.”</p>
+            </blockquote>
+          </figure>
+
+          <span class="vg-quote-pointer" data-vg-quote-pointer aria-hidden="true"></span>
+        </div>
+
+        <ul class="vg-quote-tabs" role="tablist" aria-label="Select partner quote">
+          <li><button type="button" role="tab" aria-selected="true" data-vg-quote-tab="0">Kestrel Photonics</button></li>
+          <li><button type="button" role="tab" aria-selected="false" data-vg-quote-tab="1">Northwind Robotics</button></li>
+          <li><button type="button" role="tab" aria-selected="false" data-vg-quote-tab="2">Vela Compute</button></li>
+          <li><button type="button" role="tab" aria-selected="false" data-vg-quote-tab="3">Solstice Labs</button></li>
+        </ul>
+      </section>
+
+      <!-- Two-column sticky editorial intro -->
+      <section class="vg-row vg-panel vg-editorial" id="overview">
+        <div class="vg-editorial-lead">
+          <p>If your laboratory or engineering team wants to collaborate through Meridian Helios, please <a href="#contact">get in touch</a>.</p>
+        </div>
+        <div class="vg-editorial-body">
+          <p>We are introducing <strong>Meridian Helios</strong>, a collaborative program that brings research groups closer to frontier simulation and synthesis models. Rather than shipping a fixed tool, our engineers work alongside partners to build custom verifiers, physics harnesses, and long-horizon optimization loops tailored to each problem.</p>
+          <p>The first model family in Helios is <strong>M-Ada</strong>. Internally it has already surprised our hardware and compiler groups—improving heavily hand-optimized kernels beyond the gains of a new silicon revision, and sustaining coherent architectural edits across tens of thousands of conformance tests.</p>
+          <p>Below we share early results across seven domains, from inverse-designed optical waveguides to end-to-end verified systems software.</p>
+        </div>
+      </section>
+
+      <!-- Generative Vortex divider band leading into capabilities -->
+      <div class="vg-row vg-divider-band" aria-hidden="true">
+        <div class="vg-divider-graph" data-vg-divider="vortex">
+          <canvas></canvas>
+        </div>
+      </div>
+
+      <!-- Capabilities header + expandable paper-curtain visual tour + 3-over-4 halftone card grid -->
+      <section class="vg-row" id="capabilities" data-vg-tour>
+        <div class="vg-cap-head">
+          <h2>What can Helios models do?</h2>
+          <div>
+            <button type="button" class="vg-btn vg-btn-ink" data-vg-tour-open aria-expanded="false" aria-controls="tour-drawer">
+              <span aria-hidden="true">▶</span> Play visual tour
+            </button>
+            <button type="button" class="vg-btn vg-btn-ghost" data-vg-tour-close hidden aria-expanded="true" aria-controls="tour-drawer">
+              Close tour ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="tour-drawer" class="vg-tour-drawer" data-vg-tour-drawer hidden>
+          <div class="vg-tour-grid">
+            <div class="vg-tour-stage">
+              <canvas data-vg-tour-canvas aria-hidden="true"></canvas>
+            </div>
+            <div class="vg-tour-details">
+              <div>
+                <div class="vg-tour-meta" data-vg-tour-num>01 / 03</div>
+                <h3 data-vg-tour-title>Inverse-designed photonic strata</h3>
+                <p data-vg-tour-desc>Multi-layer waveguide routing optimized directly against Maxwell solvers with fabrication constraints enforced at every step.</p>
+              </div>
+              <div class="vg-tour-transport">
+                <a class="vg-btn vg-btn-ghost" data-vg-tour-jump href="#photonics">Jump to study ↓</a>
+                <div>
+                  <button type="button" class="vg-icon-btn" data-vg-tour-prev aria-label="Previous tour slide">←</button>
+                  <button type="button" class="vg-icon-btn" data-vg-tour-next aria-label="Next tour slide">→</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="vg-cards" data-count="7" data-vg-plates>
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">01</span>
+              <span class="vg-plate" data-vg-plate="stack"></span>
+            </span>
+            <a class="vg-card-link" href="#photonics">
+              <span>Photonic design</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">02</span>
+              <span class="vg-plate" data-vg-plate="matrix"></span>
+            </span>
+            <a class="vg-card-link" href="#photonics">
+              <span>Kernel synthesis</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">03</span>
+              <span class="vg-plate" data-vg-plate="slot"></span>
+            </span>
+            <a class="vg-card-link" href="#photonics">
+              <span>Optical &amp; fluid rendering</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">04</span>
+              <span class="vg-plate" data-vg-plate="gripper"></span>
+            </span>
+            <a class="vg-card-link" href="#verification">
+              <span>Compliant robotics</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">05</span>
+              <span class="vg-plate" data-vg-plate="caliper"></span>
+            </span>
+            <a class="vg-card-link" href="#verification">
+              <span>Structural mechanics</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">06</span>
+              <span class="vg-plate" data-vg-plate="candles"></span>
+            </span>
+            <a class="vg-card-link" href="#verification">
+              <span>Signal forecasting</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+
+          <li class="vg-card" data-plate-active="false">
+            <span class="vg-card-art" aria-hidden="true">
+              <span class="vg-card-index">07</span>
+              <span class="vg-plate" data-vg-plate="socket"></span>
+            </span>
+            <a class="vg-card-link" href="#verification">
+              <span>Compiler verification</span>
+              <span class="vg-card-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Generative Helix divider band -->
+      <div class="vg-row vg-divider-band" aria-hidden="true">
+        <div class="vg-divider-graph" data-vg-divider="helix">
+          <canvas></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky chapter bar with reading progress rule -->
+    <nav class="vg-chapter-nav" data-vg-chapter-nav aria-label="Case study chapters">
+      <div class="vg-chapter-nav-inner">
+        <button type="button" class="vg-chapter-trigger" data-vg-chapter-trigger aria-expanded="false" aria-controls="chapter-sheet">
+          <span class="vg-chapter-current">
+            <span data-vg-chapter-label>Photonic design</span>
+            <span class="vg-chapter-chevron" aria-hidden="true">⌄</span>
+          </span>
+          <span style="font-family:var(--vg-mono);font-size:0.75rem;color:var(--vg-muted)">Index</span>
+        </button>
+        <div id="chapter-sheet" class="vg-chapter-sheet" data-vg-chapter-sheet hidden>
+          <ul class="vg-chapter-list">
+            <li><a href="#photonics" data-label="Photonic design"><span class="vg-num">01</span>Photonic design</a></li>
+            <li><a href="#verification" data-label="Compiler verification"><span class="vg-num">02</span>Compiler verification</a></li>
+            <li><a href="#availability" data-label="Availability"><span class="vg-num">03</span>Availability</a></li>
+          </ul>
+        </div>
+        <div class="vg-chapter-progress" data-vg-chapter-progress aria-hidden="true"></div>
+      </div>
+    </nav>
+
+    <div class="vg-shell">
+      <!-- Chapter 01: Before/After interactive comparison slider -->
+      <section class="vg-row vg-chapter" id="photonics">
+        <div class="vg-measure">
+          <a class="vg-eyebrow" href="#photonics">
+            <span class="vg-eyebrow-num">01</span>
+            <span>Photonic &amp; optical synthesis</span>
+          </a>
+          <h2>Inverse-designing coupled fields from first principles</h2>
+          <p>Traditional optical simulation alternates between manual topology guesses and slow adjoint sweeps. Helios models treat the electromagnetic solver as an interactive feedback loop—proposing, meshing, and validating entire multi-layer waveguides in a single run.</p>
+        </div>
+
+        <figure class="vg-figure">
+          <div class="vg-compare" data-vg-compare data-left-label="Field mesh" data-right-label="Final render">
+            <div class="vg-compare-layer vg-compare-top">
+              <canvas id="compare-mesh" aria-hidden="true"></canvas>
+              <span class="vg-compare-label vg-compare-label-left">Field mesh</span>
+            </div>
+            <div class="vg-compare-layer">
+              <canvas id="compare-render" aria-hidden="true"></canvas>
+              <span class="vg-compare-label vg-compare-label-right">Final render</span>
+            </div>
+            <div class="vg-compare-divider" aria-hidden="true"></div>
+            <span class="vg-compare-handle" aria-hidden="true">←→</span>
+            <input type="range" class="vg-compare-range" min="0" max="100" step="any" value="38" aria-label="Compare wireframe field mesh against final optical render">
+          </div>
+          <figcaption>Drag the divider (or use left/right arrow keys) to compare the generated finite-element mesh against the resolved optical intensity field.</figcaption>
+        </figure>
+      </section>
+
+      <!-- Generative Flow divider band -->
+      <div class="vg-row vg-divider-band" aria-hidden="true">
+        <div class="vg-divider-graph" data-vg-divider="flow">
+          <canvas></canvas>
+        </div>
+      </div>
+
+      <!-- Chapter 02: Interactive 6-checkpoint pass-rate pixel matrix explorer -->
+      <section class="vg-row vg-chapter" id="verification">
+        <div class="vg-measure">
+          <a class="vg-eyebrow" href="#verification">
+            <span class="vg-eyebrow-num">02</span>
+            <span>Compiler verification</span>
+          </a>
+          <h2>Orchestrating long-horizon architectures to spec</h2>
+          <p>To test whether frontier agents could sustain clean internal abstractions across multi-day engineering runs, a single engineer tasked M-Ada with building a deterministic bytecode engine from scratch against an 84,000-test conformance suite.</p>
+        </div>
+
+        <div class="vg-figure">
+          <section class="vg-explorer" data-vg-explorer aria-labelledby="explorer-heading">
+            <header class="vg-explorer-head">
+              <h3 id="explorer-heading">Bytecode verifier pass rate</h3>
+              <p>Each cell tracks a cluster of conformance tests across a 48-hour autonomous build.</p>
+            </header>
+
+            <div class="vg-explorer-meta">
+              <div class="vg-legend" aria-hidden="true">
+                <span class="vg-legend-item"><span class="vg-swatch vg-swatch-pass"></span>Passed</span>
+                <span class="vg-legend-item"><span class="vg-swatch vg-swatch-miss"></span>Missed</span>
+              </div>
+              <div>
+                <span>Click any square to pin · </span>
+                <button type="button" class="vg-btn vg-btn-ghost" data-vg-unpin style="min-height:1.75rem;padding:0.2rem 0.65rem;font-size:0.75rem">Unpin cell</button>
+              </div>
+            </div>
+
+            <div class="vg-checkpoints">
+              <div class="vg-cp" data-vg-cp="0"><div class="vg-cp-box"><canvas></canvas><span class="vg-cp-pin"></span></div><span class="vg-cp-rate">9%</span><span class="vg-cp-time">45m</span></div>
+              <div class="vg-cp" data-vg-cp="1"><div class="vg-cp-box"><canvas></canvas><span class="vg-cp-pin"></span></div><span class="vg-cp-rate">38%</span><span class="vg-cp-time">2.5h</span></div>
+              <div class="vg-cp" data-vg-cp="2"><div class="vg-cp-box"><canvas></canvas><span class="vg-cp-pin"></span></div><span class="vg-cp-rate">64%</span><span class="vg-cp-time">5h</span></div>
+              <div class="vg-cp" data-vg-cp="3"><div class="vg-cp-box"><canvas></canvas><span class="vg-cp-pin"></span></div><span class="vg-cp-rate">95%</span><span class="vg-cp-time">14h</span></div>
+              <div class="vg-cp" data-vg-cp="4"><div class="vg-cp-box"><canvas></canvas><span class="vg-cp-pin"></span></div><span class="vg-cp-rate">98%</span><span class="vg-cp-time">41h</span></div>
+              <div class="vg-cp" data-vg-cp="5"><div class="vg-cp-box"><canvas></canvas><span class="vg-cp-pin"></span></div><span class="vg-cp-rate">100%</span><span class="vg-cp-time">Final</span></div>
+            </div>
+
+            <div class="vg-explorer-detail">
+              <div class="vg-loupe"><canvas data-vg-loupe aria-label="Magnified neighborhood of selected test cell"></canvas></div>
+              <div>
+                <div class="vg-readout-file" data-vg-case-file>unicode_casefold.spec</div>
+                <p class="vg-readout-title" data-vg-case-title>Canonical case folding across supplementary planes</p>
+                <p class="vg-readout-status" data-vg-case-status>One of the 2% still failing at 41h</p>
+              </div>
+              <div class="vg-timeline" role="tablist" aria-label="Select build checkpoint">
+                <button type="button" class="vg-tl-btn" role="tab" data-vg-tl="0"><span class="vg-tl-dot">–</span><span>45m</span></button>
+                <button type="button" class="vg-tl-btn" role="tab" data-vg-tl="1"><span class="vg-tl-dot">–</span><span>2.5h</span></button>
+                <button type="button" class="vg-tl-btn" role="tab" data-vg-tl="2"><span class="vg-tl-dot">–</span><span>5h</span></button>
+                <button type="button" class="vg-tl-btn" role="tab" data-vg-tl="3"><span class="vg-tl-dot">–</span><span>14h</span></button>
+                <button type="button" class="vg-tl-btn" role="tab" data-vg-tl="4"><span class="vg-tl-dot">–</span><span>41h</span></button>
+                <button type="button" class="vg-tl-btn" role="tab" data-vg-tl="5"><span class="vg-tl-dot">✓</span><span>Final</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Generative Waveform divider band -->
+      <div class="vg-row vg-divider-band" aria-hidden="true">
+        <div class="vg-divider-graph" data-vg-divider="waveform">
+          <canvas></canvas>
+        </div>
+      </div>
+
+      <!-- Availability section -->
+      <section class="vg-row vg-panel vg-editorial" id="availability">
+        <div class="vg-editorial-lead">
+          <p>Availability</p>
+        </div>
+        <div class="vg-editorial-body">
+          <p>We are launching Meridian Helios with a focused cohort of research laboratories and engineering organizations. Each engagement pairs frontier compute with domain-specific evaluation suites so discoveries can be reproduced and verified end to end.</p>
+          <p>As techniques prove reliable across partner workloads, we fold them back into our general-purpose releases.</p>
+        </div>
+      </section>
+
+      <!-- Closing invitation -->
+      <section class="vg-row vg-row-bottom vg-invitation" id="contact">
+        <h2>What will you discover?</h2>
+        <div class="vg-actions">
+          <a class="vg-btn vg-btn-accent" href="#top">Apply for Meridian Helios</a>
+          <a class="vg-btn vg-btn-ink" href="#capabilities">Explore case studies</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="vg-footer">
+    <span>Meridian Labs — Fictional specimen for <code>voyager-style</code></span>
+    <span>Light &amp; dark architectural graph-paper system</span>
+  </footer>
+
+  <script type="module">
+    import { mountHeroSheet } from "./js/hero-sheet.js";
+    import { mountDivider } from "./js/dividers.js";
+    import { mountInteractivePlates } from "./js/plates.js";
+    import {
+      mountQuotes,
+      mountTour,
+      mountChapterNav,
+      mountCompare,
+      mountExplorer,
+    } from "./js/interactions.js";
+
+    // Hero generative scientific sheet (optional ?t=<seconds> query param for inspection)
+    const qsT = new URLSearchParams(location.search).get("t");
+    window.__vgHero = mountHeroSheet(
+      document.querySelector("[data-vg-hero]"),
+      qsT !== null ? { initialTime: Number(qsT) } : {},
+    );
+
+    // All generative section dividers
+    document.querySelectorAll("[data-vg-divider]").forEach((el) => mountDivider(el));
+
+    // Rotating testimonials
+    mountQuotes(document.querySelector("[data-vg-quotes]"));
+
+    // Visual tour paper-curtain drawer
+    mountTour(document.querySelector("[data-vg-tour]"), [
+      {
+        id: "photonics",
+        title: "Inverse-designed photonic strata",
+        desc: "Multi-layer waveguide routing optimized directly against Maxwell solvers with fabrication tolerances enforced at every step.",
+      },
+      {
+        id: "photonics",
+        title: "Phase-locked orbital scheduling",
+        desc: "Automatic tile-graph synthesis eliminating bank conflicts across custom matrix accelerator topologies.",
+      },
+      {
+        id: "verification",
+        title: "Continuous telemetry & formal proofs",
+        desc: "Long-horizon agents maintaining strict architectural invariants across 84,000 conformance assertions.",
+      },
+    ]);
+
+    // Animated halftone capability cards (interruptible rAF + CSS hover choreography)
+    mountInteractivePlates(document.querySelector("[data-vg-plates]"));
+
+    // Sticky chapter nav + progress bar
+    mountChapterNav(document.querySelector("[data-vg-chapter-nav]"));
+
+    // Interactive before/after comparison slider + procedural twin visual canvases
+    const compareEl = document.querySelector("[data-vg-compare]");
+    mountCompare(compareEl);
+
+    function drawCompareCanvases() {
+      const meshC = document.getElementById("compare-mesh");
+      const rendC = document.getElementById("compare-render");
+      if (!meshC || !rendC) return;
+      const w = 960;
+      const h = 540;
+      meshC.width = rendC.width = w;
+      meshC.height = rendC.height = h;
+
+      // Left layer: crisp teal wireframe finite-element optical mesh
+      const mctx = meshC.getContext("2d");
+      mctx.fillStyle = "#081a19";
+      mctx.fillRect(0, 0, w, h);
+      mctx.strokeStyle = "rgba(131, 229, 211, 0.24)";
+      mctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 32) {
+        mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, h); mctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 32) {
+        mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(w, y); mctx.stroke();
+      }
+      // Wireframe wave cavity triangulation
+      mctx.strokeStyle = "#83e5d3";
+      mctx.lineWidth = 1.1;
+      for (let r = 0; r < 14; r++) {
+        mctx.beginPath();
+        for (let c = 0; c <= 28; c++) {
+          const u = c / 28;
+          const v = r / 13;
+          const x = u * w;
+          const pinch = Math.exp(-(((u - 0.52) / 0.26) ** 2));
+          const y = h * 0.5 + (v - 0.5) * (360 - 150 * pinch) + Math.sin(u * 10 + v * 4) * 26;
+          c === 0 ? mctx.moveTo(x, y) : mctx.lineTo(x, y);
+        }
+        mctx.stroke();
+      }
+      for (let c = 0; c <= 28; c++) {
+        const u = c / 28;
+        const x = u * w;
+        const pinch = Math.exp(-(((u - 0.52) / 0.26) ** 2));
+        mctx.beginPath();
+        for (let r = 0; r < 14; r++) {
+          const v = r / 13;
+          const y = h * 0.5 + (v - 0.5) * (360 - 150 * pinch) + Math.sin(u * 10 + v * 4) * 26;
+          r === 0 ? mctx.moveTo(x, y) : mctx.lineTo(x, y);
+        }
+        mctx.stroke();
+      }
+
+      // Right layer: glowing resolved optical field render
+      const rctx = rendC.getContext("2d");
+      const bg = rctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "#04161a");
+      bg.addColorStop(0.55, "#083037");
+      bg.addColorStop(1, "#0d261a");
+      rctx.fillStyle = bg;
+      rctx.fillRect(0, 0, w, h);
+
+      for (let k = 0; k < 5; k++) {
+        const g = rctx.createRadialGradient(
+          w * (0.25 + k * 0.14),
+          h * (0.5 + Math.sin(k * 1.4) * 0.14),
+          12,
+          w * (0.25 + k * 0.14),
+          h * (0.5 + Math.sin(k * 1.4) * 0.14),
+          220,
+        );
+        g.addColorStop(0, k % 2 === 0 ? "rgba(187, 252, 120, 0.72)" : "rgba(167, 241, 251, 0.78)");
+        g.addColorStop(0.45, "rgba(77, 195, 175, 0.28)");
+        g.addColorStop(1, "rgba(7, 103, 95, 0)");
+        rctx.fillStyle = g;
+        rctx.fillRect(0, 0, w, h);
+      }
+
+      // Caustic light ribbons
+      for (let i = 0; i < 9; i++) {
+        rctx.strokeStyle = i % 3 === 0 ? "rgba(187, 252, 120, 0.75)" : "rgba(167, 241, 251, 0.6)";
+        rctx.lineWidth = 2.4;
+        rctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const u = x / w;
+          const pinch = Math.exp(-(((u - 0.52) / 0.26) ** 2));
+          const y = h * 0.5 + (i - 4) * (28 - 12 * pinch) + Math.sin(u * 10 + i * 0.45) * 26;
+          x === 0 ? rctx.moveTo(x, y) : rctx.lineTo(x, y);
+        }
+        rctx.stroke();
+      }
+    }
+    drawCompareCanvases();
+
+    // Checkpoint pass-rate matrix explorer
+    mountExplorer(document.querySelector("[data-vg-explorer]"), {
+      checkpoints: [
+        { rate: 9, time: "45m" },
+        { rate: 38, time: "2.5h" },
+        { rate: 64, time: "5h" },
+        { rate: 95, time: "14h" },
+        { rate: 98, time: "41h" },
+        { rate: 100, time: "Final" },
+      ],
+      sampleCases: [
+        { file: "unicode_casefold.spec", title: "Canonical case folding across supplementary planes" },
+        { file: "tail_call_frame.spec", title: "Bounded stack reuse across mutual recursion" },
+        { file: "ieee754_subnormal.spec", title: "Subnormal rounding under fused multiply-add" },
+        { file: "gc_write_barrier.spec", title: "Concurrent tri-color barrier during incremental sweep" },
+        { file: "module_cycle_init.spec", title: "Live binding resolution in cyclic module graphs" },
+        { file: "regexp_lookbehind.spec", title: "Variable-width lookbehind with capture resets" },
+      ],
+    });
+
+    // Light / Dark / Auto theme toggle
+    const themeBtn = document.getElementById("theme-toggle");
+    const modes = ["auto", "light", "dark"];
+    let modeIdx = 0;
+    themeBtn.addEventListener("click", () => {
+      modeIdx = (modeIdx + 1) % modes.length;
+      const mode = modes[modeIdx];
+      if (mode === "auto") document.body.removeAttribute("data-theme");
+      else document.body.setAttribute("data-theme", mode);
+      themeBtn.textContent = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+    });
+  </script>
+</body>
+</html>

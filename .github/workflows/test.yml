@@ -26,8 +26,21 @@ jobs:
         run: node --test skills/stitch-loop-motion/assets/js/orbit.test.mjs
       - name: Test glyph projection, streamer motion, and frame seeking
         run: node --test skills/glyph-stream-motion/assets/engine.test.mjs
+      - name: Test launch film edit engine
+        run: node --test skills/launch-film-edit/assets/film.test.mjs
+      - name: Test Voyager hero sheet timing and divider equations
+        run: node --test skills/voyager-style/assets/js/hero-sheet.test.mjs
       - name: Check every palette
         run: node skills/hairline-ui/scripts/palette.mjs --all
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Test stream sync reference
+        working-directory: skills/rex-architecture/assets/streamsync
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race ./...
   scaffold:
     needs: validate
     runs-on: ubuntu-latest

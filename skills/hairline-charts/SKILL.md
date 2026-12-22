@@ -1,6 +1,6 @@
 ---
 name: hairline-charts
-description: "Build clear SVG data visualizations and linked analytical readouts, including share charts, comparisons, trends, rankings, treemaps, and calendars."
+description: "Build clear SVG data visualizations and linked analytical readouts, including share charts, comparisons, trends, rankings, treemaps, and calendars, drawn for the question instead of a chart kit's defaults. Use when the user asks for a chart, graph, plot, sparkline, treemap, calendar heatmap, or ranked breakdown in a web app, or wants an existing chart made easier to read and inspect. Not for the page layout around the chart (use hairline-ui)."
 ---
 
 # Hairline Charts

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Swarm"
+  short_description: "Split work across agents and verify research claims"
+  default_prompt: "Use $agent-swarm to divide this task among independent agents, combine their findings, and flag any gaps in the evidence."

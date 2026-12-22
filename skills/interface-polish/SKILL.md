@@ -1,6 +1,6 @@
 ---
 name: interface-polish
-description: "Audit and improve an existing web app's UI and UX while preserving its design language. Use for polish passes, inconsistent typography or icons, cramped panes, weak contrast, awkward controls, snapping menus, and requests to make a shipped interface feel more considered. Covers visual hierarchy, control geometry, pane-aware layout, interaction states, and motion. Prefer a design-direction skill for a new visual identity and a performance skill for load-speed work."
+description: "Audit and improve an existing web app's UI and UX while preserving its design language: visual hierarchy, control geometry, pane-aware layout, interaction states, and motion. Use when the user asks for a polish pass, says a shipped interface feels off, cramped, or unfinished, or reports inconsistent typography or icons, cramped panes, weak contrast, awkward controls, or menus that snap. Not for a new visual identity (use a design-direction skill such as hairline-ui) or load-speed work (use a performance skill)."
 ---
 
 # Interface polish

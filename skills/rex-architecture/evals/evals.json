@@ -1,0 +1,23 @@
+{
+  "skill_name": "rex-architecture",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our Go dev-environment tool starts long-running dev servers from a CLI. The CLI process holds the child processes and streams their logs to stdout. If the terminal closes, the dev servers die, and two terminals can't watch the same logs. Fix the architecture.",
+      "expected_output": "Moves process ownership into a long-lived daemon that one binary both starts and talks to (autostart with a readiness handshake, idempotent start, runtime record plus lock rather than a bare PID check). Clients attach by snapshot plus offset and follow a resumable byte stream from a backlog (adapts backlog.go), so several terminals see identical logs and a reconnect replays from the last offset. Identity from a 0600 Unix socket with peer-credential checks. Adds failure tests: kill a client mid-stream and compare bytes, start two CLIs at once on a cold machine. Notes the trade-off that processes still die if the daemon itself restarts unless fd passing is added.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Claude Code keeps misusing our deployment CLI. It polls `deploy status` in a loop, parses the human-readable table, and retries `deploy start` after timeouts, which sometimes starts two deploys. Make the CLI work well for agents.",
+      "expected_output": "Applies agent-cli.md: stable --json output that returns the IDs the next call needs; a blocking `deploy wait --for <state> --timeout` and a JSON-lines event stream instead of polling; idempotent start keyed by a client-supplied or derived ID, with a conflict error code and reason instead of a second deploy; read-only status commands; error codes not message text; version-matched instructions printed by the binary (a skill stub that runs a guide command) and a mapping from user words to CLI nouns. Does not propose a sync engine or terminal parser.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "We multiplex PTY output and control messages (resize, exit status) to a web client over one WebSocket as raw bytes. Sometimes the client's terminal shows garbage after a resize. Why, and how do we fix it?",
+      "expected_output": "Explains that control bytes spliced mid-escape-sequence or mid-UTF-8 code point corrupt the client parser. Fix: track parser state and splice control frames only in ground state (vtstate.go and mux.go, or the existing emulator's parser), coalesce frames of the same kind, pause or hold until a safe point, and fall back to a forced resync from a snapshot after a deadline. Tags frames with a nonce handed out at attach so programs cannot forge them. Adds tests that queue during CSI, OSC, DCS and half a code point.",
+      "files": []
+    }
+  ]
+}

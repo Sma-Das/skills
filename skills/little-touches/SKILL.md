@@ -1,6 +1,6 @@
 ---
 name: little-touches
-description: "Add small, organic details to an interface: things that travel instead of being replaced, morphing icons and labels, digits and commas that move, context-aware explainers, edge states that still feel cared for, and rare moments of delight placed where they matter. Use when asked to make a product feel alive, delightful, crafted, or fluid, to add micro-interactions or easter eggs, or to find where small details would help. Distilled from Benji Taylor's posts and essays on product craft. Prefer interface-polish for hierarchy and layout fixes and a motion skill for animation architecture."
+description: "Add small, organic details to an existing interface: things that travel instead of being replaced, morphing icons and labels, digits and commas that move, context-aware explainers, edge states that still feel cared for, and rare moments of delight placed where they matter. Distilled from Benji Taylor's posts and essays on product craft. Use when the user asks to make a product feel alive, delightful, crafted, or fluid, to add micro-interactions or easter eggs, or to find where small details would help. Not for hierarchy and layout fixes (use interface-polish) or animation architecture (use hairline-motion)."
 ---
 
 # Little touches
